@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Hướng dẫn chạy dự án</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 20px;line-height:1.6;color:#1d2433}
+h1{color:#0b5394;border-bottom:3px solid #0b5394;padding-bottom:8px}h2{color:#0b5394;margin-top:36px;border-bottom:1px solid #ccd}
+h3{color:#274e13}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #c9cfd8;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e8eef7}tr:nth-child(even) td{background:#f7f9fc}code{background:#f1f3f5;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace}
+pre{background:#1e2430;color:#e6e6e6;padding:12px 14px;border-radius:6px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+hr{border:none;border-top:1px dashed #bbb;margin:28px 0}</style></head><body><h1>Hướng dẫn chạy dự án: Phát hiện và đánh giá vết nứt mặt đường nhựa bằng xử lý ảnh</h1>
+<p>File này dành cho người <strong>chưa từng chạy Python</strong>. Bạn chỉ cần làm theo đúng thứ tự từ trên xuống.</p>
+<hr />
+<h2>Phần 0. Dự án này làm gì?</h2>
+<p>Bạn đưa vào <strong>một ảnh chụp mặt đường nhựa</strong>. Chương trình sẽ:</p>
+<ol>
+<li><strong>Khoanh vùng mặt đường</strong> (công đoạn 1): bỏ trời, cây, cỏ, nhà, chỉ giữ phần đường nhựa.</li>
+<li><strong>Tìm vết nứt</strong> bên trong mặt đường đó (công đoạn 2).</li>
+<li><strong>Đo</strong> từng vết nứt (dài bao nhiêu mét, rộng bao nhiêu mm), <strong>phân loại</strong> (nứt dọc, ngang, chéo, mạng lưới), <strong>xếp mức độ</strong> (nhẹ, trung bình, nặng).</li>
+<li><strong>Chấm điểm đoạn đường</strong> từ 0 đến 100 và xếp loại theo 7 mức của tiêu chuẩn ASTM D6433 (Tốt, Khá, Trung bình, Kém, Rất kém, Nghiêm trọng, Hỏng).</li>
+</ol>
+<p>Kết quả là một <strong>ảnh có tô màu</strong> vết nứt (vàng: nhẹ, cam: trung bình, đỏ: nặng), kèm file số liệu mở được bằng Excel.</p>
+<p>Dự án <strong>không dùng AI</strong>. Mọi bước đều là kỹ thuật xử lý ảnh trong giáo trình Chương 1–8: lọc ảnh, phép hình thái, phân ngưỡng, vùng liên thông, xương hóa, Hough…</p>
+<pre><code>Ảnh ──► CÔNG ĐOẠN 1: khoanh mặt đường ──► CÔNG ĐOẠN 2: tìm vết nứt ──► đo, phân loại, chấm điểm ──► ảnh kết quả + bảng số liệu
+        (bỏ trời, cây, cỏ, nhà)              (chỉ trong mặt đường)
+</code></pre>
+<hr />
+<h2>Phần 1. Bạn nhận được những gì?</h2>
+<table>
+<thead>
+<tr>
+<th>Thứ</th>
+<th>Là gì</th>
+<th>Bắt buộc?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DuAn_VetNut_MatDuong.zip</code></td>
+<td>Toàn bộ code của dự án</td>
+<td><strong>Có</strong></td>
+</tr>
+<tr>
+<td><code>ANH_DO_CHINH_XAC.zip</code> (74 MB)</td>
+<td>Ảnh có đáp án để đo độ chính xác</td>
+<td>Chỉ cần nếu muốn chạy Phần 6</td>
+</tr>
+</tbody>
+</table>
+<p>Ảnh để chạy thử thì dùng ảnh nào cũng được: ảnh tự chụp mặt đường, ảnh tải trên mạng…</p>
+<hr />
+<h2>Phần 2. Cài đặt (chỉ làm 1 lần, khoảng 10 phút)</h2>
+<h3>2.1. Giải nén dự án</h3>
+<ol>
+<li>Bấm chuột phải vào <code>DuAn_VetNut_MatDuong.zip</code> → <strong>Giải nén tất cả</strong> (Extract All) → <strong>Giải nén</strong>.</li>
+<li>Bạn sẽ có thư mục <code>DuAn_VetNut_MatDuong</code>. Nên để ở chỗ dễ tìm, ví dụ <code>D:\DuAn_VetNut_MatDuong</code>.</li>
+</ol>
+<p>Bên trong thư mục phải có các file <code>main.py</code>, <code>danh_gia_bo_anh.py</code>, <code>requirements.txt</code>, <code>README.md</code> và thư mục <code>xu_ly</code>. Nếu chỉ thấy thêm một thư mục <code>DuAn_VetNut_MatDuong</code> lồng bên trong thì hãy mở thư mục đó ra.</p>
+<h3>2.2. Cài Python</h3>
+<ol>
+<li>Vào trang https://www.python.org/downloads/ và bấm nút vàng <strong>Download Python 3.12</strong> (bản 3.9 trở lên đều được).</li>
+<li>Mở file vừa tải về.</li>
+<li>⚠️ <strong>QUAN TRỌNG:</strong> ở màn hình đầu tiên, <strong>tick vào ô "Add python.exe to PATH"</strong> ở dưới cùng. Bỏ qua ô này thì máy sẽ không tìm thấy Python.</li>
+<li>Bấm <strong>Install Now</strong> và chờ xong, rồi bấm <strong>Close</strong>.</li>
+</ol>
+<h3>2.3. Mở PowerShell trong thư mục dự án</h3>
+<p>PowerShell là cửa sổ để gõ lệnh. Bạn <strong>phải mở nó đúng trong thư mục dự án</strong>:</p>
+<ol>
+<li>Mở <strong>File Explorer</strong> (biểu tượng thư mục màu vàng) và vào thư mục <code>DuAn_VetNut_MatDuong</code>.</li>
+<li>Bấm vào <strong>thanh địa chỉ</strong> ở trên cùng (chỗ hiện đường dẫn) để nó chuyển thành chữ có thể sửa.</li>
+<li>Xóa hết, gõ <code>powershell</code> rồi bấm <strong>Enter</strong>.</li>
+<li>Cửa sổ PowerShell hiện ra. Dòng cuối có dạng:
+   <code>PS D:\DuAn_VetNut_MatDuong&gt;</code>
+   Thấy tên thư mục dự án ở cuối là bạn đã mở đúng chỗ.</li>
+</ol>
+<p><strong>Cách gõ lệnh:</strong> copy lệnh trong khung của file này, bấm <strong>chuột phải</strong> trong PowerShell (hoặc Ctrl + V) để dán, rồi bấm <strong>Enter</strong>.</p>
+<h3>2.4. Kiểm tra Python</h3>
+<pre><code class="language-powershell">python --version
+</code></pre>
+<ul>
+<li>Thấy <code>Python 3.12.x</code> là được.</li>
+<li>Thấy <code>Python was not found</code>: đóng PowerShell, mở lại theo mục 2.3. Nếu vẫn lỗi thì cài lại Python và <strong>nhớ tick ô Add to PATH</strong>.</li>
+</ul>
+<h3>2.5. Cài thư viện</h3>
+<pre><code class="language-powershell">pip install -r requirements.txt
+</code></pre>
+<p>Máy sẽ tải OpenCV, NumPy, scikit-image… Mất khoảng 2–5 phút và <strong>cần có mạng</strong>. Chờ đến khi hiện <code>Successfully installed ...</code> và dòng <code>PS ...&gt;</code> xuất hiện lại.</p>
+<p>✅ Xong phần cài đặt. Từ lần sau chỉ cần làm mục 2.3 (mở PowerShell) rồi chạy lệnh.</p>
+<h3>⭐ Cách nhanh nhất: dùng trang web (không cần gõ lệnh)</h3>
+<ol>
+<li>Trong thư mục dự án, <strong>nhấp đúp <code>CHAY_WEB.bat</code></strong>. Lần đầu nó tự cài thư viện (2–5 phút).</li>
+<li>Trình duyệt tự mở trang <code>http://localhost:8000</code>.</li>
+<li><strong>Kéo ảnh vào ô 📷</strong> (kéo được nhiều ảnh một lúc). Kết quả hiện ngay: điểm, số vết nứt, ảnh tô màu, bảng chi tiết, các bước xử lý.</li>
+<li>Chỉnh <strong>Tỉ lệ mm</strong>, <strong>Độ nhạy</strong>, bật/tắt <strong>Khoanh mặt đường</strong> rồi bấm <strong>Phân tích lại</strong>.</li>
+<li>Dùng xong thì đóng cửa sổ đen.</li>
+</ol>
+<p>Trang web chạy ngay trên máy bạn, ảnh <strong>không gửi lên mạng</strong>. Các phần dưới đây là cách chạy bằng lệnh, dành cho người muốn chạy cả thư mục hoặc đo độ chính xác.</p>
+<hr />
+<h2>Phần 3. Chạy thử với một ảnh</h2>
+<h3>3.1. Lấy đường dẫn ảnh</h3>
+<ol>
+<li>Trong File Explorer, tìm ảnh mặt đường muốn thử.</li>
+<li><strong>Giữ phím Shift</strong> và <strong>bấm chuột phải</strong> vào ảnh → chọn <strong>Copy as path</strong> (Sao chép dưới dạng đường dẫn).
+   Bạn sẽ có một đoạn dạng <code>"D:\Anh\duong_nut.jpg"</code>, có sẵn dấu ngoặc kép.</li>
+</ol>
+<h3>3.2. Chạy</h3>
+<p>Gõ <code>python main.py</code> (có một dấu cách ở cuối), dán đường dẫn vừa copy, thêm <code>--hien</code>, rồi bấm Enter. Ví dụ:</p>
+<pre><code class="language-powershell">python main.py &quot;D:\Anh\duong_nut.jpg&quot; --hien
+</code></pre>
+<h3>3.3. Xem kết quả</h3>
+<ol>
+<li><strong>Cửa sổ 12 ảnh</strong> hiện ra, đó là các bước xử lý (xem Phần 5 để hiểu từng ảnh). Xem xong thì <strong>đóng cửa sổ này</strong>, chương trình mới chạy tiếp.</li>
+<li><strong>Màn hình PowerShell</strong> in ra một dòng như sau:
+   <code>duong_nut: 14 vết nứt, dài 5.674 m, điểm 40.6/100 (Rất kém), mặt đường 36.0% ảnh
+      cảnh báo: Đã khoanh mặt đường: 36% ảnh; phần còn lại bị bỏ qua.</code>
+   Nghĩa là: tìm được 14 vết nứt, tổng dài 5,7 m, đoạn đường được 40,6 điểm (xếp loại Rất kém), và mặt đường chiếm 36% bức ảnh.</li>
+<li><strong>Thư mục <code>ket_qua</code></strong> (nằm trong thư mục dự án) có 3 file mới:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Mở bằng</th>
+<th>Có gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>duong_nut_ket_qua.png</code></td>
+<td>Trình xem ảnh</td>
+<td>Ảnh tô màu vết nứt, khung và nhãn từng vết, viền <strong>xanh lơ</strong> là mặt đường đã khoanh, phần ngoài mặt đường bị làm tối</td>
+</tr>
+<tr>
+<td><code>duong_nut.csv</code></td>
+<td>Excel</td>
+<td>Bảng từng vết nứt: loại, mức độ, vị trí, dài, rộng</td>
+</tr>
+<tr>
+<td><code>duong_nut.json</code></td>
+<td>Notepad</td>
+<td>Toàn bộ số liệu (dùng để làm web hoặc ghép vào chương trình khác)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đọc nhãn trên ảnh kết quả:</strong> <code>#3 Nut doc TB</code> nghĩa là vết nứt số 3, loại nứt dọc, mức độ trung bình. <code>NHE</code> là nhẹ, <code>TB</code> là trung bình, <code>NANG</code> là nặng.</p>
+<hr />
+<h2>Phần 4. Các cách chạy khác</h2>
+<h3>4.1. Chạy cả một thư mục ảnh</h3>
+<p>Thay đường dẫn ảnh bằng đường dẫn <strong>thư mục</strong> (cách lấy: Shift + chuột phải vào thư mục → Copy as path):</p>
+<pre><code class="language-powershell">python main.py &quot;D:\Anh\Doan_duong_truong&quot;
+</code></pre>
+<p>Chương trình xử lý lần lượt từng ảnh (kể cả ảnh trong thư mục con). Ảnh nào hỏng thì nó báo <code>[BỎ QUA]</code> và chạy tiếp ảnh khác. Cuối cùng có thêm file <code>ket_qua\tong_hop.csv</code>, là bảng điểm của mọi ảnh, mở bằng Excel.</p>
+<h3>4.2. Các tùy chọn thêm</h3>
+<p>Thêm vào cuối lệnh, cách nhau bằng dấu cách:</p>
+<table>
+<thead>
+<tr>
+<th>Tùy chọn</th>
+<th>Ý nghĩa</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--hien</code></td>
+<td>Hiện 12 ảnh của các bước (chỉ khi chạy 1 ảnh)</td>
+<td><code>python main.py "a.jpg" --hien</code></td>
+</tr>
+<tr>
+<td><code>--mm 1.5</code></td>
+<td>Tỉ lệ: 1 điểm ảnh = 1,5 mm ngoài thực tế (mặc định 2 mm)</td>
+<td><code>python main.py "a.jpg" --mm 1.5</code></td>
+</tr>
+<tr>
+<td><code>--khong-khoanh</code></td>
+<td>Tắt công đoạn 1, tìm vết nứt trên cả ảnh</td>
+<td><code>python main.py "a.jpg" --khong-khoanh</code></td>
+</tr>
+<tr>
+<td><code>--ra thu_muc</code></td>
+<td>Lưu kết quả vào thư mục khác</td>
+<td><code>python main.py "a.jpg" --ra ket_qua_lan2</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thử nghiệm nên làm:</strong> chạy cùng một ảnh chụp xa (có cây, cỏ) hai lần, một lần thường và một lần thêm <code>--khong-khoanh</code>. Lần thứ hai máy sẽ tô nhầm cây, cỏ, hàng rào thành vết nứt. Đó là lý do dự án cần 2 công đoạn.</p>
+<h3>4.3. Tỉ lệ mm là gì, đặt bao nhiêu?</h3>
+<p>Máy đo bằng <strong>điểm ảnh</strong> (pixel), muốn đổi ra mm thì phải biết 1 điểm ảnh ứng với bao nhiêu mm ngoài thực tế. Cách đo:</p>
+<ol>
+<li>Đặt một <strong>tờ giấy A4</strong> (rộng 210 mm) lên mặt đường rồi chụp.</li>
+<li>Mở ảnh, xem tờ A4 rộng bao nhiêu điểm ảnh, ví dụ 140 điểm ảnh.</li>
+<li>Tỉ lệ = 210 ÷ 140 = 1,5, nên chạy với <code>--mm 1.5</code>.</li>
+</ol>
+<p>Không đo thì chương trình tạm dùng 2 mm. Khi đó số dài và rộng chỉ để tham khảo.</p>
+<hr />
+<h2>Phần 5. Hiểu 12 ảnh trung gian (khi chạy với <code>--hien</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Ảnh</th>
+<th>Tên</th>
+<th>Nó làm gì</th>
+<th>Giáo trình</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ảnh đầu vào</td>
+<td>Ảnh gốc (đã thu nhỏ còn rộng 800 điểm ảnh nếu quá to)</td>
+<td>CT 8.1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cân bằng trắng → xám</td>
+<td>Bỏ ám màu (đèn vàng, trời chiều), rồi chuyển sang ảnh xám</td>
+<td>CT 5.7</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lọc bilateral</td>
+<td>Khử nhiễu nhưng giữ cạnh sắc của vết nứt</td>
+<td>CT 3.6</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mở xám: xóa hạt đá</td>
+<td>Xóa các hạt đá sáng li ti trên mặt nhựa</td>
+<td>CT 6.11</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Biến đổi log</td>
+<td>Làm đều chỗ sáng chỗ tối (bóng cây, bóng nhà)</td>
+<td>CT 2.8</td>
+</tr>
+<tr>
+<td>6</td>
+<td>CĐ1: chọn màu xám</td>
+<td>Điểm ảnh có màu xám giống mặt đường (HSV, khoảng cách màu Lab)</td>
+<td>CT 1.6, 5.2, 5.4</td>
+</tr>
+<tr>
+<td>7</td>
+<td>CĐ1: mặt nạ mặt đường</td>
+<td>Vùng mặt đường cuối cùng (màu trắng); ngoài vùng này không tìm vết nứt</td>
+<td>CT 6.4, 1.11, 6.5, 6.3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Black-hat nhỏ</td>
+<td>Làm nổi các đường <strong>tối và mảnh</strong> (vết nứt) trên nền sáng hơn</td>
+<td>CT 6.6</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Ngưỡng trễ</td>
+<td>Biến ảnh 8 thành trắng / đen; nối các đoạn nứt mờ với đoạn đậm</td>
+<td>CT 2.10, 7.2</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Mặt nạ vết nứt</td>
+<td>Chỉ giữ vật <strong>dài và mảnh</strong>, bỏ đốm tròn, vết dầu</td>
+<td>CT 1.11, 6.7</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Vùng ảnh hưởng</td>
+<td>Vùng quanh vết nứt bị ảnh hưởng (nới rộng 10 cm)</td>
+<td>CT 6.3</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Kết quả</td>
+<td>Ảnh cuối cùng có tô màu và nhãn</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Phần 6. Đo độ chính xác (cho người muốn kiểm chứng)</h2>
+<p>Phần này dùng <strong>ảnh có đáp án vẽ tay</strong> để xem máy đúng bao nhiêu.</p>
+<h3>6.1. Chuẩn bị ảnh</h3>
+<ol>
+<li>Giải nén <code>ANH_DO_CHINH_XAC.zip</code>. Bạn có thư mục <code>ANH</code>, bên trong là 6 bộ ảnh.</li>
+<li>Mỗi bộ có 3 thư mục con:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Thư mục</th>
+<th>Dùng để</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1_TRAIN</code></td>
+<td>Thử nhiều giá trị ngưỡng và xem máy sai ở đâu (chỉnh tham số bằng tay, <strong>không phải AI</strong>)</td>
+</tr>
+<tr>
+<td><code>2_VALIDATION</code></td>
+<td>Chọn ra ngưỡng tốt nhất, trên những ảnh chưa dùng để chỉnh</td>
+</tr>
+<tr>
+<td><code>3_TEST</code></td>
+<td>Chấm điểm <strong>một lần duy nhất</strong> với ngưỡng đã chọn; đây là con số đưa vào báo cáo</td>
+</tr>
+</tbody>
+</table>
+<p>Bên trong mỗi tập có <code>image</code> (ảnh) và <code>mask</code> (đáp án vẽ tay cùng tên, <strong>màu trắng là vết nứt</strong>). Riêng bộ Việt Nam dùng <code>hong</code> (đường hỏng) và <code>lanh</code> (đường lành).</p>
+<h3>6.2. Chạy</h3>
+<pre><code class="language-powershell">python danh_gia_bo_anh.py &quot;D:\ANH&quot;
+</code></pre>
+<p>(thay <code>D:\ANH</code> bằng chỗ bạn giải nén, lấy bằng Copy as path). Chạy mất khoảng 10–30 phút. Muốn thử nhanh trong 2–5 phút thì thêm <code>--so-anh 15 15 40</code> vào cuối lệnh.</p>
+<h3>6.3. Đọc kết quả</h3>
+<p>Cuối cùng màn hình hiện bảng như sau, đồng thời lưu vào <code>ket_qua\do_chinh_xac.csv</code>:</p>
+<pre><code>Bộ ảnh                             ngưỡng  test      P      R     F1    Acc
+05_CrackForest_BacKinh            2.5/1.6    18    93%    76%    81%      —
+06_UNETI_VietNam                  3.0/1.9    40      —      —      —    92%
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Chỉ số</th>
+<th>Nghĩa dễ hiểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P</strong> (Precision)</td>
+<td>Trong những chỗ máy khoanh là vết nứt, bao nhiêu % đúng là vết nứt</td>
+</tr>
+<tr>
+<td><strong>R</strong> (Recall)</td>
+<td>Trong những vết nứt thật, máy tìm được bao nhiêu %</td>
+</tr>
+<tr>
+<td><strong>F1</strong></td>
+<td>Điểm chung của P và R; thấp nếu một trong hai thấp</td>
+</tr>
+<tr>
+<td><strong>Acc</strong> (Accuracy)</td>
+<td>Với bộ hỏng / lành: máy nói đường hỏng hay lành đúng bao nhiêu %</td>
+</tr>
+<tr>
+<td><strong>ngưỡng</strong></td>
+<td>Cặp ngưỡng đã chọn trên tập validation</td>
+</tr>
+</tbody>
+</table>
+<p>Ví dụ: P 93% nghĩa là 100 điểm máy khoanh thì 93 điểm đúng là vết nứt; R 76% nghĩa là 100 điểm nứt thật thì máy tìm được 76 điểm.</p>
+<hr />
+<h2>Phần 7. Chạy trên Google Colab (không cần cài gì)</h2>
+<p>Dùng khi không cài được Python hoặc máy yếu.</p>
+<ol>
+<li>Vào https://colab.research.google.com và đăng nhập Google.</li>
+<li>Chọn <strong>Tệp (File) → Tải sổ tay lên (Upload notebook)</strong>, rồi chọn <code>DuAnHuHongMatDuong_Colab.ipynb</code> trong thư mục dự án.</li>
+<li>Chạy <strong>lần lượt từng ô</strong> từ ô 1 đến ô 13: bấm vào ô rồi nhấn <strong>Shift + Enter</strong>. Chờ ô trước có dấu tích xanh rồi mới chạy ô sau.</li>
+<li>Sau đó dùng tiếp:</li>
+<li><strong>Ô 14</strong>: giao diện chọn ảnh, kéo thanh chỉnh tham số, bấm Phân tích.</li>
+<li><strong>Ô 15</strong>: bấm <strong>Chọn tệp</strong> để tải lên file ZIP của một bộ ảnh, chương trình ra trang báo cáo.</li>
+<li><strong>Ô 16</strong>: đo độ chính xác 6 bộ. Cần file <code>ANH_DO_CHINH_XAC.zip</code> nằm trong Google Drive.</li>
+</ol>
+<p>⚠️ Mỗi lần mở lại Colab hoặc bị ngắt kết nối thì phải <strong>chạy lại từ ô 1</strong>.</p>
+<hr />
+<h2>Phần 8. Gặp lỗi thì làm gì?</h2>
+<table>
+<thead>
+<tr>
+<th>Thấy gì</th>
+<th>Nguyên nhân</th>
+<th>Cách sửa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Python was not found</code></td>
+<td>Chưa cài Python, hoặc quên tick "Add to PATH"</td>
+<td>Mở lại PowerShell; nếu vẫn lỗi thì cài lại Python và tick ô đó</td>
+</tr>
+<tr>
+<td><code>'pip' is not recognized</code></td>
+<td>Như trên</td>
+<td>Dùng <code>python -m pip install -r requirements.txt</code></td>
+</tr>
+<tr>
+<td><code>No module named 'cv2'</code> (hoặc <code>skimage</code>, <code>scipy</code>)</td>
+<td>Chưa cài thư viện</td>
+<td>Chạy <code>pip install -r requirements.txt</code></td>
+</tr>
+<tr>
+<td><code>No module named 'xu_ly'</code></td>
+<td>PowerShell mở sai thư mục</td>
+<td>Làm lại mục 2.3, mở đúng thư mục có file <code>main.py</code></td>
+</tr>
+<tr>
+<td><code>can't open file 'main.py'</code></td>
+<td>Như trên</td>
+<td>Như trên</td>
+</tr>
+<tr>
+<td><code>[BỎ QUA] ... Không đọc được ảnh</code></td>
+<td>Đường dẫn sai hoặc file không phải ảnh</td>
+<td>Copy lại đường dẫn bằng Shift + chuột phải → Copy as path</td>
+</tr>
+<tr>
+<td><code>Ảnh quá nhỏ</code></td>
+<td>Ảnh nhỏ hơn 100 × 100 điểm ảnh</td>
+<td>Dùng ảnh lớn hơn</td>
+</tr>
+<tr>
+<td>Chương trình đứng yên</td>
+<td>Đang mở cửa sổ 12 ảnh (khi dùng <code>--hien</code>)</td>
+<td>Đóng cửa sổ ảnh</td>
+</tr>
+<tr>
+<td><code>Không phát hiện hư hỏng nào</code></td>
+<td>Đường lành thật, hoặc vết nứt quá mờ hoặc nhỏ</td>
+<td>Thử ảnh chụp gần hơn, rõ hơn</td>
+</tr>
+<tr>
+<td><code>Không thấy bộ ảnh nào có đủ 1_TRAIN…</code></td>
+<td>Đường dẫn ở Phần 6 trỏ sai</td>
+<td>Phải trỏ vào thư mục <strong>chứa</strong> 6 bộ ảnh (thư mục <code>ANH</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Phần 9. Mẹo chụp ảnh để máy đo tốt</h2>
+<ul>
+<li>Chụp <strong>ban ngày</strong>, trời sáng đều; tránh nắng gắt làm bóng đổ đậm.</li>
+<li>Cầm máy <strong>chĩa thẳng xuống mặt đường</strong>, cao khoảng <strong>1–1,5 m</strong>.</li>
+<li>Đặt <strong>tờ A4 hoặc thước</strong> trong khung hình để biết tỉ lệ mm (xem mục 4.3).</li>
+<li>Chụp xa, nhìn xiên dọc đường cũng chạy được (công đoạn 1 sẽ khoanh mặt đường), nhưng đo kém chính xác hơn.</li>
+<li>Ảnh buổi tối vẫn chạy được, nhưng nhiễu nhiều nên dễ sai.</li>
+</ul>
+<hr />
+<h2>Phần 10. Cấu trúc thư mục dự án</h2>
+<pre><code>DuAn_VetNut_MatDuong/
+├── HUONG_DAN_CHAY_DU_AN.md      ← file bạn đang đọc
+├── README.md                    ← giới thiệu ngắn
+├── requirements.txt             ← danh sách thư viện (dùng ở mục 2.5)
+├── main.py                      ← phân tích 1 ảnh / 1 thư mục (Phần 3, 4)
+├── danh_gia_bo_anh.py           ← đo độ chính xác (Phần 6)
+├── DuAnHuHongMatDuong_Colab.ipynb ← bản chạy trên Google Colab (Phần 7)
+├── xu_ly/                       ← code xử lý ảnh, mỗi file một bước:
+│   ├── cau_hinh.py              ←   bảng tham số CAU_HINH (muốn chỉnh ngưỡng thì sửa ở đây)
+│   ├── chat_luong.py            ←   kiểm tra ảnh tối / chói / mờ
+│   ├── tien_xu_ly.py            ←   ảnh 2–5 ở Phần 5
+│   ├── khoanh_mat_duong.py      ←   CÔNG ĐOẠN 1 (ảnh 6–7)
+│   ├── vet_nut.py               ←   CÔNG ĐOẠN 2 (ảnh 8–10)
+│   ├── phan_loai.py             ←   loại nứt, mức độ, điểm trừ theo ASTM
+│   ├── he_thong.py              ←   ghép tất cả thành hàm phan_tich(anh)
+│   ├── xuat_ket_qua.py          ←   vẽ ảnh kết quả, lưu PNG / CSV / JSON
+│   ├── danh_gia.py              ←   tính P / R / F1, quy trình train / validation / test
+│   ├── anh_mau.py, o_ga.py      ←   ảnh mẫu để kiểm thử; ổ gà (mặc định tắt)
+├── du_lieu/                     ← hướng dẫn về bộ ảnh
+└── ket_qua/                     ← kết quả sinh ra mỗi lần chạy
+</code></pre>
+<p><strong>Muốn chỉnh tham số?</strong> Mở <code>xu_ly\cau_hinh.py</code> bằng Notepad, tìm <code>CAU_HINH</code>, sửa con số rồi lưu lại. Mỗi dòng đều có chú thích tiếng Việt. Ví dụ, để máy bắt được cả vết nứt mờ thì giảm <code>"nut_k_cao": 3.0</code> xuống <code>2.5</code>.</p>
+<hr />
+<h2>Tóm tắt nhanh (cho người đã cài xong)</h2>
+<pre><code class="language-powershell">python main.py &quot;đường_dẫn_ảnh.jpg&quot; --hien          # 1 ảnh, xem các bước
+python main.py &quot;đường_dẫn_thư_mục&quot;                 # cả thư mục, ra tong_hop.csv
+python main.py &quot;ảnh.jpg&quot; --khong-khoanh            # so sánh khi tắt công đoạn 1
+python danh_gia_bo_anh.py &quot;thư_mục_ANH&quot;            # đo độ chính xác
+</code></pre>
+<p>Kết quả luôn nằm trong thư mục <code>ket_qua</code>.</p></body></html>

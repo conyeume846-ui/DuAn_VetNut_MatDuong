@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vết nứt mặt đường</title>
+<style>
+:root{--nen:#f4f6f9;--the:#fff;--chu:#1c2433;--mo:#6b7587;--vien:#e3e7ee;--chinh:#1f6feb;
+  --tot:#2e9e5b;--kha:#7cb342;--tb:#f2a516;--kem:#ef6c00;--rk:#d32f2f;--nt:#8e24aa;--hong:#424242}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--nen);color:var(--chu)}
+header{background:#141b28;color:#fff;padding:14px 28px;display:flex;align-items:center;gap:12px}
+header b{font-size:18px}header span{color:#9aa6bb;font-size:13px}
+main{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:20px 28px;max-width:1400px;margin:auto}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:14px;padding:18px}
+#tha{border:2px dashed #b9c3d3;border-radius:12px;padding:34px 12px;text-align:center;cursor:pointer;transition:.2s}
+#tha:hover,#tha.keo{border-color:var(--chinh);background:#eef4ff}
+#tha .to{font-size:40px;line-height:1}#tha p{margin:8px 0 0;color:var(--mo);font-size:14px}
+label{display:block;font-size:13px;color:var(--mo);margin:16px 0 6px}
+input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--vien);border-radius:8px;font-size:14px}
+input[type=range]{width:100%}
+.cong{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:14px}
+.cong input{width:40px;height:22px;accent-color:var(--chinh)}
+#ds{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ds img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid transparent}
+#ds img.chon{border-color:var(--chinh)}
+#rong{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:520px;color:var(--mo)}
+#rong .to{font-size:56px}
+.dau{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+.diem{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.diem div{text-align:center}.diem b{font-size:40px;display:block;line-height:1}.diem small{font-size:13px;opacity:.9}
+.so{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;min-width:340px}
+.o{background:var(--nen);border-radius:12px;padding:12px 14px}.o b{font-size:22px;display:block}.o small{color:var(--mo);font-size:12px}
+.anh{position:relative;margin-top:16px}.anh img{width:100%;border-radius:12px;display:block}
+.chuyen{position:absolute;top:12px;right:12px;display:flex;background:rgba(20,27,40,.75);border-radius:20px;padding:3px}
+.chuyen button{border:0;background:none;color:#fff;padding:6px 14px;border-radius:16px;cursor:pointer;font-size:13px}
+.chuyen button.bat{background:#fff;color:#141b28}
+.chu-giai{display:flex;gap:16px;font-size:13px;color:var(--mo);margin-top:10px;flex-wrap:wrap}
+.chu-giai i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th{text-align:left;color:var(--mo);font-weight:500;font-size:12px;padding:8px 6px;border-bottom:1px solid var(--vien)}
+td{padding:8px 6px;border-bottom:1px solid var(--vien)}
+.nhan{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.buoc{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.buoc figure{margin:0}.buoc img{width:100%;border-radius:8px}.buoc figcaption{font-size:12px;color:var(--mo);text-align:center}
+.canh{background:#fff6e5;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:12px;color:#7a5200}
+.nut{width:100%;margin-top:18px;padding:10px;border:0;border-radius:10px;background:var(--chinh);color:#fff;font-size:14px;cursor:pointer}
+.nut:disabled{opacity:.5}
+#cho{display:none;position:fixed;inset:0;background:rgba(244,246,249,.7);place-items:center;font-size:15px}
+#cho.hien{display:grid}.xoay{width:42px;height:42px;border:4px solid #c9d6ee;border-top-color:var(--chinh);border-radius:50%;animation:x 1s linear infinite;margin:auto auto 10px}
+@keyframes x{to{transform:rotate(360deg)}}
+@media(max-width:900px){main{grid-template-columns:1fr}.so{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><b>🛣️ Vết nứt mặt đường</b><span>Xử lý ảnh · ASTM D6433</span></header>
+<main>
+  <aside class="the">
+    <div id="tha"><div class="to">📷</div><p>Kéo ảnh vào đây<br>hoặc bấm để chọn</p></div>
+    <input id="tep" type="file" accept="image/*" multiple hidden>
+
+    <label>Tỉ lệ (mm / điểm ảnh)</label>
+    <input id="mm" type="number" value="2" step="0.1" min="0.1">
+
+    <label>Độ nhạy <span id="nhay_so"></span></label>
+    <input id="nhay" type="range" min="1.5" max="4.5" step="0.5" value="3">
+
+    <div class="cong"><span>Khoanh mặt đường</span><input id="khoanh" type="checkbox" checked></div>
+
+    <button class="nut" id="lai" disabled>Phân tích lại</button>
+    <div id="ds"></div>
+  </aside>
+
+  <section class="the" id="phai">
+    <div id="rong"><div class="to">🖼️</div><p>Chưa có ảnh</p></div>
+  </section>
+</main>
+<div id="cho"><div><div class="xoay"></div><span id="cho_chu">Đang phân tích…</span></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const MAU = {"Tốt":"var(--tot)","Khá":"var(--kha)","Trung bình":"var(--tb)","Kém":"var(--kem)",
+             "Rất kém":"var(--rk)","Nghiêm trọng":"var(--nt)","Hỏng":"var(--hong)"};
+const MAU_MUC = {"Nhẹ":"#e0a800","Trung bình":"#ef7d00","Nặng":"#d32f2f"};
+const anh = [];                 // {ten, du_lieu, kq}
+let dang = -1;
+
+const nhayChu = () => $("#nhay_so").textContent =
+  ({1.5:"rất cao",2:"cao",2.5:"khá cao",3:"vừa",3.5:"khá thấp",4:"thấp",4.5:"rất thấp"})[$("#nhay").value];
+nhayChu(); $("#nhay").oninput = nhayChu;
+
+$("#tha").onclick = () => $("#tep").click();
+$("#tep").onchange = e => them(e.target.files);
+["dragover","dragenter"].forEach(k => $("#tha").addEventListener(k, e => {e.preventDefault(); $("#tha").classList.add("keo")}));
+["dragleave","drop"].forEach(k => $("#tha").addEventListener(k, e => {e.preventDefault(); $("#tha").classList.remove("keo")}));
+$("#tha").addEventListener("drop", e => them(e.dataTransfer.files));
+$("#lai").onclick = () => dang >= 0 && chay(dang);
+
+function doc(f){ return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); }); }
+
+async function them(tep){
+  const moi = [...tep].filter(f => f.type.startsWith("image/"));
+  for (const [i, f] of moi.entries()){
+    anh.push({ten: f.name, du_lieu: await doc(f), kq: null});
+    $("#cho_chu").textContent = `Đang phân tích ${i + 1}/${moi.length}…`;
+    await chay(anh.length - 1, false);
+  }
+  $("#cho_chu").textContent = "Đang phân tích…";
+  $("#tep").value = "";
+}
+
+async function chay(i, hienCho = true){
+  $("#cho").classList.add("hien");
+  try{
+    const r = await fetch("/phan_tich", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({anh: anh[i].du_lieu, ten: anh[i].ten, mm: +$("#mm").value,
+                            k_cao: +$("#nhay").value, khoanh: $("#khoanh").checked})});
+    anh[i].kq = await r.json();
+  }catch(e){ anh[i].kq = {loi: "Không kết nối được máy chủ. Hãy mở lại CHAY_WEB.bat"}; }
+  $("#cho").classList.remove("hien");
+  dang = i; ve_ds(); hien(i);
+}
+
+function ve_ds(){
+  $("#ds").innerHTML = anh.map((a, i) => `<img src="${a.du_lieu}" class="${i === dang ? "chon" : ""}" title="${a.ten}" onclick="dang=${i};ve_ds();hien(${i})">`).join("");
+  $("#lai").disabled = dang < 0;
+}
+
+function hien(i){
+  const k = anh[i].kq, p = $("#phai");
+  if (k.loi){ p.innerHTML = `<div id="rong"><div class="to">⚠️</div><p>${k.loi}</p></div>`; return; }
+  const t = k.tong_hop;
+  const dong = k.hu_hong.map(h => `<tr><td>#${h.id}</td><td>${h.phan_loai}</td>
+      <td><span class="nhan" style="background:${MAU_MUC[h.muc_do]}">${h.muc_do}</span></td>
+      <td>${h.kich_thuoc.chieu_dai_m ?? "–"} m</td><td>${h.kich_thuoc.be_rong_mm ?? "–"} mm</td><td>${h.vi_tri.vung}</td></tr>`).join("");
+  p.innerHTML = `
+    <div class="dau">
+      <div class="diem" style="background:${MAU[t.xep_loai]}"><div><b>${Math.round(t.chi_so_tinh_trang)}</b><small>${t.xep_loai}</small></div></div>
+      <div class="so">
+        <div class="o"><b>${t.so_vet_nut}</b><small>vết nứt</small></div>
+        <div class="o"><b>${t.tong_chieu_dai_nut_m}</b><small>m tổng dài</small></div>
+        <div class="o"><b>${t.ti_le_anh_huong_pct}%</b><small>bị ảnh hưởng</small></div>
+        <div class="o"><b>${t.mat_duong_pct_anh}%</b><small>là mặt đường</small></div>
+      </div>
+    </div>
+    <div class="anh">
+      <img id="hinh" src="${k.anh.ket_qua}">
+      <div class="chuyen"><button class="bat" data-a="ket_qua">Kết quả</button><button data-a="goc">Ảnh gốc</button></div>
+    </div>
+    <div class="chu-giai"><span><i style="background:#ffd700"></i>Nhẹ</span><span><i style="background:#ff8000"></i>Trung bình</span>
+      <span><i style="background:#e60000"></i>Nặng</span><span><i style="background:#00ffff"></i>Viền mặt đường</span>
+      <span style="margin-left:auto">${anh[i].ten} · ${k.thoi_gian}s</span></div>
+    ${k.canh_bao.filter(c => !c.startsWith("Đã khoanh")).map(c => `<div class="canh">⚠️ ${c}</div>`).join("")}
+    ${dong ? `<details open><summary>Chi tiết vết nứt</summary><table><tr><th>#</th><th>Loại</th><th>Mức độ</th><th>Dài</th><th>Rộng</th><th>Vị trí</th></tr>${dong}</table></details>` : ""}
+    <details><summary>Các bước xử lý</summary><div class="buoc">${k.buoc.map(([ten, src]) => `<figure><img src="${src}"><figcaption>${ten}</figcaption></figure>`).join("")}</div></details>`;
+  p.querySelectorAll(".chuyen button").forEach(b => b.onclick = () => {
+    p.querySelectorAll(".chuyen button").forEach(x => x.classList.remove("bat")); b.classList.add("bat");
+    $("#hinh").src = k.anh[b.dataset.a];
+  });
+}
+</script>
+</body>
+</html>
