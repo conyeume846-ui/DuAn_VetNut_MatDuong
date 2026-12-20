@@ -2,7 +2,11 @@
 
 Chỉ dùng kỹ thuật xử lý ảnh trong giáo trình (Chương 1–8). Không dùng AI hay học sâu.
 
-## 🚀 Chạy nhanh
+## 🌐 Dùng thử ngay trên web
+
+**https://conyeume846-ui.github.io/DuAn_VetNut_MatDuong/**: mở link, kéo ảnh mặt đường vào. Lần đầu chờ khoảng 30 giây để tải bộ xử lý; ảnh được xử lý ngay trong trình duyệt, không gửi lên mạng.
+
+## 🚀 Chạy trên máy
 
 1. Cài [Python 3.9+](https://www.python.org/downloads/) (tick **Add python.exe to PATH**).
 2. Bấm nút xanh **Code → Download ZIP** ở trên trang này, giải nén.
@@ -37,7 +41,8 @@ Chỉ dùng kỹ thuật xử lý ảnh trong giáo trình (Chương 1–8). Kh�
 DuAn_VetNut_MatDuong/
 ├── README.md                    ← file này
 ├── CHAY_WEB.bat                 ← nhấp đúp để mở giao diện web
-├── web_app.py, web/             ← máy chủ + giao diện web
+├── index.html, web/             ← giao diện web (GitHub Pages)
+├── web_app.py                   ← máy chủ web chạy trên máy
 ├── HUONG_DAN_CHAY_DU_AN.md      ← hướng dẫn chi tiết
 ├── requirements.txt             ← thư viện cần cài
 ├── main.py                      ← phân tích 1 ảnh hoặc cả thư mục ảnh
@@ -54,6 +59,7 @@ DuAn_VetNut_MatDuong/
 │   ├── phan_loai.py             ← loại nứt, mức độ, điểm trừ ASTM
 │   ├── he_thong.py              ← ghép tất cả: hàm phan_tich(anh)
 │   ├── xuat_ket_qua.py          ← vẽ kết quả, lưu PNG / JSON / CSV
+│   ├── giao_dien_web.py         ← cầu nối giữa trang web và phan_tich
 │   └── danh_gia.py              ← Precision / Recall / F1, quy trình 3 tập
 ├── du_lieu/                     ← hướng dẫn chuẩn bị bộ ảnh
 └── ket_qua/                     ← kết quả sinh ra khi chạy

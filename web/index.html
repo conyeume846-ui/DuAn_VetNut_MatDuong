@@ -48,6 +48,8 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .nut:disabled{opacity:.5}
 #cho{display:none;position:fixed;inset:0;background:rgba(244,246,249,.7);place-items:center;font-size:15px}
 #cho.hien{display:grid}.xoay{width:42px;height:42px;border:4px solid #c9d6ee;border-top-color:var(--chinh);border-radius:50%;animation:x 1s linear infinite;margin:auto auto 10px}
+#trang_thai{display:none;margin-top:12px;font-size:12px;color:#7a5200;background:#fff6e5;border-radius:8px;padding:8px 10px}
+#trang_thai.xong{color:#1e6b3a;background:#e8f6ee}
 @keyframes x{to{transform:rotate(360deg)}}
 @media(max-width:900px){main{grid-template-columns:1fr}.so{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -58,6 +60,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600;padding:6px 0}
   <aside class="the">
     <div id="tha"><div class="to">📷</div><p>Kéo ảnh vào đây<br>hoặc bấm để chọn</p></div>
     <input id="tep" type="file" accept="image/*" multiple hidden>
+    <div id="trang_thai">⏳ Đang tải Python…</div>
 
     <label>Tỉ lệ (mm / điểm ảnh)</label>
     <input id="mm" type="number" value="2" step="0.1" min="0.1">
@@ -77,8 +80,26 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 </main>
 <div id="cho"><div><div class="xoay"></div><span id="cho_chu">Đang phân tích…</span></div></div>
 
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 <script>
 const $ = s => document.querySelector(s);
+// Chạy trên máy (CHAY_WEB.bat) thì gửi ảnh cho web_app.py; trên GitHub Pages thì chạy Python ngay trong trình duyệt (Pyodide)
+const MAY_CHU = ["localhost", "127.0.0.1"].includes(location.hostname) && !location.search.includes("pyodide");
+const TEP_PY = ["__init__", "cau_hinh", "anh_mau", "chat_luong", "tien_xu_ly", "o_ga", "khoanh_mat_duong",
+                "vet_nut", "phan_loai", "he_thong", "xuat_ket_qua", "giao_dien_web"];
+const PY = MAY_CHU ? null : (async () => {
+  const tt = $("#trang_thai"); tt.style.display = "block";
+  const py = await loadPyodide();
+  tt.textContent = "⏳ Đang tải OpenCV, NumPy, scikit-image… (chỉ lần đầu, khoảng 20–40 giây)";
+  await py.loadPackage(["numpy", "opencv-python", "scikit-image", "matplotlib"]);
+  py.FS.mkdir("xu_ly");
+  for (const t of TEP_PY)
+    py.FS.writeFile(`xu_ly/${t}.py`, await (await fetch(`../xu_ly/${t}.py`)).text());
+  py.runPython("import os; os.environ['MPLBACKEND']='Agg'; from xu_ly.giao_dien_web import phan_tich_json");
+  tt.textContent = "✅ Sẵn sàng: ảnh được xử lý ngay trên máy bạn, không gửi lên mạng";
+  tt.classList.add("xong");
+  return py;
+})();
 const MAU = {"Tốt":"var(--tot)","Khá":"var(--kha)","Trung bình":"var(--tb)","Kém":"var(--kem)",
              "Rất kém":"var(--rk)","Nghiêm trọng":"var(--nt)","Hỏng":"var(--hong)"};
 const MAU_MUC = {"Nhẹ":"#e0a800","Trung bình":"#ef7d00","Nặng":"#d32f2f"};
@@ -111,12 +132,18 @@ async function them(tep){
 
 async function chay(i, hienCho = true){
   $("#cho").classList.add("hien");
+  const yeu_cau = JSON.stringify({anh: anh[i].du_lieu, ten: anh[i].ten, mm: +$("#mm").value,
+                                  k_cao: +$("#nhay").value, khoanh: $("#khoanh").checked});
   try{
-    const r = await fetch("/phan_tich", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({anh: anh[i].du_lieu, ten: anh[i].ten, mm: +$("#mm").value,
-                            k_cao: +$("#nhay").value, khoanh: $("#khoanh").checked})});
-    anh[i].kq = await r.json();
-  }catch(e){ anh[i].kq = {loi: "Không kết nối được máy chủ. Hãy mở lại CHAY_WEB.bat"}; }
+    if (MAY_CHU){                                   // chạy trên máy: gửi cho web_app.py
+      const r = await fetch("/phan_tich", {method:"POST", headers:{"Content-Type":"application/json"}, body: yeu_cau});
+      anh[i].kq = await r.json();
+    } else {                                        // GitHub Pages: Python chạy ngay trong trình duyệt
+      const py = await PY;
+      await new Promise(r => setTimeout(r, 30));    // cho vòng xoay kịp hiện
+      anh[i].kq = JSON.parse(py.globals.get("phan_tich_json")(yeu_cau));
+    }
+  }catch(e){ anh[i].kq = {loi: MAY_CHU ? "Không kết nối được máy chủ. Hãy mở lại CHAY_WEB.bat" : "Lỗi: " + e.message}; }
   $("#cho").classList.remove("hien");
   dang = i; ve_ds(); hien(i);
 }
