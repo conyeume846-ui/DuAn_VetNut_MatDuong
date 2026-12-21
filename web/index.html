@@ -125,7 +125,21 @@ h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--c
 th{background:#f6f9ff}
 .tien-do div{background:linear-gradient(90deg,var(--chinh),var(--tim))}
 /* Phóng to ảnh: bấm vào ảnh kết quả / ảnh các bước / ảnh so sánh */
-.hinh img,.anh-buoc img,#chi_tiet_bo img{cursor:zoom-in}
+.hinh img,.anh-buoc img,#chi_tiet_bo img,.luoi-bo img{cursor:zoom-in}
+.dau-luoi{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.dau-luoi h3{margin:0;flex:1 1 100%}
+.chuyen-luoi{display:flex;background:#e2e8f0;border-radius:20px;padding:3px}
+.chuyen-luoi button{border:0;background:none;color:#334155;padding:6px 14px;border-radius:16px;cursor:pointer;font:inherit;font-size:13px}
+.chuyen-luoi button.chon{background:#1d4ed8;color:#fff}
+.dau-luoi select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff}
+.luoi-bo{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
+.luoi-bo figure{margin:0;position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.luoi-bo img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#111;display:block;transition:transform .15s}
+.luoi-bo figure:hover img{transform:scale(1.02)}
+.luoi-bo figcaption{font-size:13px;padding:8px 10px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.the-f1{position:absolute;top:8px;left:8px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff}
+.the-f1.tot{background:#16a34a}.the-f1.vua{background:#d97706}.the-f1.kem{background:#dc2626}
+.nho-bo{width:56px;height:42px;object-fit:cover;border-radius:6px;background:#111;display:block}
 #phong_to{position:fixed;inset:0;z-index:100;background:rgba(8,14,28,.94);display:none;flex-direction:column}
 #phong_to.mo{display:flex}
 #phong_to .thanh{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#e5edff;font-size:14px}
@@ -551,8 +565,8 @@ function ve_bo(noi, lan, tien_do){
        <div class="o"><small>R (độ phủ)</small><b>${pt(tb.R)}</b></div>`
     : `<div class="o"><small>Đoán đúng hỏng / lành</small><b>${pt(tb.Acc)}</b></div><div class="o"><small>Đúng</small><b>${lan.anh.filter(a => a.cham && a.cham.dung).length}</b></div>
        <div class="o"><small>Sai</small><b>${lan.anh.filter(a => a.cham && a.cham.dung === false).length}</b></div>`;
-  const dong = lan.anh.map((a, i) => a.loi ? `<tr><td>${i + 1}</td><td>${esc(a.ten)}</td><td colspan="5" style="color:var(--thua)">Lỗi: ${esc(a.loi)}</td></tr>` :
-    `<tr class="bam" data-i="${i}"><td>${i + 1}</td><td>${esc(a.ten)}</td>` +
+  const dong = lan.anh.map((a, i) => a.loi ? `<tr><td>${i + 1}</td><td></td><td>${esc(a.ten)}</td><td colspan="5" style="color:var(--thua)">Lỗi: ${esc(a.loi)}</td></tr>` :
+    `<tr class="bam" data-i="${i}"><td>${i + 1}</td><td><img class="nho-bo" src="${a.anh.so_sanh || a.anh.ket_qua}" alt=""></td><td>${esc(a.ten)}</td>` +
     (a.cham && a.cham.F1 != null ? `<td>${pt(a.cham.P)}</td><td>${pt(a.cham.R)}</td><td><b>${pt(a.cham.F1)}</b></td>`
       : `<td colspan="2">${a.nhan === "hong" ? "Hỏng" : "Lành"} → máy: ${a.tong_hop.so_vet_nut ? "có nứt" : "không nứt"}</td>
          <td><b style="color:${a.cham.dung ? "var(--dung)" : "var(--thua)"}">${a.cham.dung ? "Đúng" : "Sai"}</b></td>`) +
@@ -568,8 +582,12 @@ function ve_bo(noi, lan, tien_do){
     ${lan.dung_giua_chung ? `<div class="canh">Đã dừng giữa chừng: chấm được ${lan.anh.length}/${lan.tong_so} ảnh.</div>` : ""}
     <div class="so" style="margin-top:14px"><div class="o"><small>Số ảnh đã chấm</small><b>${xong}${tien_do ? "/" + tien_do.tong : ""}</b></div>${the_so}</div>
     <div id="chi_tiet_bo"></div>
+    ${tien_do || !lan.anh.some(a => a.anh) ? "" : `<div class="dau-luoi"><h3>Ảnh đã chấm <span class="phu" style="font-weight:400">· bấm vào ảnh để phóng to, dùng ◀ ▶ để lướt</span></h3>
+      <div class="chuyen-luoi" data-loai>${lan.anh.some(a => a.anh?.so_sanh) ? `<button data-l="so_sanh" class="chon">So với đáp án</button>` : ""}<button data-l="ket_qua"${lan.anh.some(a => a.anh?.so_sanh) ? "" : ` class="chon"`}>Kết quả của máy</button></div>
+      ${lan.anh.some(a => a.cham?.F1 != null) ? `<select data-xep><option value="">Theo thứ tự</option><option value="thap">F1 thấp trước (máy sai nhiều)</option><option value="cao">F1 cao trước</option></select>` : ""}</div>
+      <div class="luoi-bo"></div><div class="chu-giai luoi-chu"></div>`}
     ${dong ? `<h3>Từng ảnh <span class="phu" style="font-weight:400">· bấm một dòng để xem máy đúng / sai ở đâu, bấm vào ảnh để phóng to</span></h3>
-      <table><tr><th>#</th><th>Ảnh</th>${tb.F1 != null ? "<th>P</th><th>R</th><th>F1</th>" : "<th colspan='2'>Nhãn → máy</th><th>Kết quả</th>"}<th>Điểm</th><th>Xếp loại</th></tr>${dong}</table>` : ""}`;
+      <table><tr><th>#</th><th>Xem</th><th>Ảnh</th>${tb.F1 != null ? "<th>P</th><th>R</th><th>F1</th>" : "<th colspan='2'>Nhãn → máy</th><th>Kết quả</th>"}<th>Điểm</th><th>Xếp loại</th></tr>${dong}</table>` : ""}`;
   noi.querySelectorAll("tr.bam").forEach(tr => tr.onclick = () => {
     noi.querySelectorAll("tr.bam").forEach(x => x.classList.remove("chon")); tr.classList.add("chon");
     const a = lan.anh[+tr.dataset.i];
@@ -579,6 +597,25 @@ function ve_bo(noi, lan, tien_do){
       <div class="chu-giai">${a.anh.so_sanh ? CHU_GIAI_SS : CHU_GIAI}</div>`;
     noi.querySelector("#chi_tiet_bo").scrollIntoView({behavior: "smooth", block: "nearest"});
   });
+  // Lưới ảnh của cả bộ
+  const luoi = noi.querySelector(".luoi-bo");
+  if (luoi){
+    let loai = lan.anh.some(a => a.anh?.so_sanh) ? "so_sanh" : "ket_qua", xep = "";
+    const ve_luoi = () => {
+      let ds = lan.anh.map((a, i) => [a, i]).filter(([a]) => a.anh);
+      if (xep) ds.sort(([x], [y]) => ((x.cham?.F1 ?? 2) - (y.cham?.F1 ?? 2)) * (xep === "thap" ? 1 : -1));
+      luoi.innerHTML = ds.map(([a, i]) => {
+        const nhan = a.cham?.F1 != null ? `F1 ${pt(a.cham.F1)}` : a.cham?.dung != null ? (a.cham.dung ? "Đúng" : "Sai") : "";
+        const mau = a.cham?.F1 != null ? (a.cham.F1 >= .7 ? "tot" : a.cham.F1 >= .4 ? "vua" : "kem") : a.cham?.dung === false ? "kem" : "tot";
+        return `<figure><img src="${a.anh[loai] || a.anh.ket_qua}" alt=""><figcaption>${i + 1}. ${esc(a.ten)} · ${nhan ? nhan + " · " : ""}${Math.round(a.tong_hop.chi_so_tinh_trang)} điểm</figcaption>${nhan ? `<span class="the-f1 ${mau}">${nhan}</span>` : ""}</figure>`;
+      }).join("");
+      noi.querySelector(".luoi-chu").innerHTML = loai === "so_sanh" ? CHU_GIAI_SS : CHU_GIAI;
+    };
+    noi.querySelectorAll("[data-loai] button").forEach(b => b.onclick = () => {
+      noi.querySelectorAll("[data-loai] button").forEach(x => x.classList.toggle("chon", x === b)); loai = b.dataset.l; ve_luoi(); });
+    const chon_xep = noi.querySelector("[data-xep]"); if (chon_xep) chon_xep.onchange = () => { xep = chon_xep.value; ve_luoi(); };
+    ve_luoi();
+  }
   const nut = noi.querySelector("[data-viec=csv]");
   if (nut) nut.onclick = () => tai_ve(`cham_${lan.ten}_${lan.tap}.csv`, csv([["Ảnh", "Nhãn", "P", "R", "F1", "Đúng", "Điểm", "Xếp loại"],
     ...lan.anh.map(a => [a.ten, a.nhan || "mask", a.cham?.P, a.cham?.R, a.cham?.F1, a.cham?.dung, a.tong_hop?.chi_so_tinh_trang, a.tong_hop?.xep_loai]),
@@ -702,9 +739,9 @@ function pt_hien(){
   $("#pt_truoc").style.display = $("#pt_sau").style.display = pt_nhom.length > 1 ? "" : "none";
 }
 document.addEventListener("click", e => {
-  const im = e.target.closest(".hinh img, .anh-buoc img, #chi_tiet_bo img");
+  const im = e.target.closest(".hinh img, .anh-buoc img, #chi_tiet_bo img, .luoi-bo img");
   if (!im || !im.src) return;
-  const vung = im.closest(".anh-buoc, .hinh, #chi_tiet_bo");
+  const vung = im.closest(".anh-buoc, .hinh, #chi_tiet_bo, .luoi-bo");
   pt_nhom = [...vung.querySelectorAll("img")].filter(x => x.src); pt_i = pt_nhom.indexOf(im);
   $("#phong_to").className = "mo"; pt_hien();
 });
