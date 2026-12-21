@@ -55,9 +55,6 @@ h2{font-size:16px;font-weight:600;margin:0 0 4px}h3{font-size:14px;font-weight:6
 .o{background:var(--nen);border-radius:var(--r);padding:11px 13px}.o small{color:var(--mo);font-size:12px;display:block}.o b{font-size:21px;font-weight:600}
 .hinh{position:relative;margin-top:16px;background:#111;border-radius:12px;overflow:hidden}
 .hinh img{width:100%;max-height:64vh;object-fit:contain;display:block}
-.chuyen{position:absolute;top:10px;right:10px;display:flex;background:rgba(20,24,30,.78);border-radius:20px;padding:3px}
-.chuyen button{border:0;background:none;color:#fff;padding:5px 12px;border-radius:16px;cursor:pointer;font-size:12.5px}
-.chuyen button.bat{background:#fff;color:var(--chu)}
 .chu-giai{display:flex;gap:14px;font-size:12.5px;color:var(--mo);margin-top:10px;flex-wrap:wrap;align-items:center}
 .chu-giai i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hang-nut{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -564,8 +561,10 @@ function hien_mot(noi, k, ten, tu_lich_su){
       </div>
     </div>
     ${cham}
-    <div class="hinh"><img class="hinh-chinh" src="${k.anh.ket_qua}">
-      ${cac_anh.length > 1 ? `<div class="chuyen">${cac_anh.map(([a, c], j) => `<button data-a="${a}" class="${j ? "" : "bat"}">${c}</button>`).join("")}</div>` : ""}</div>
+    <div class="dau-luoi" style="margin-top:16px"><h3 style="flex:1">Ảnh</h3>
+      ${cac_anh.length > 1 ? `<div class="chuyen-luoi" data-chuyen>${cac_anh.map(([a, c], j) => `<button data-a="${a}" class="${j ? "" : "chon"}">${c}</button>`).join("")}</div>`
+        : tu_lich_su ? `<span class="phu">Mục này lưu từ bản web cũ nên không có ảnh gốc. Phân tích lại ảnh để có đủ.</span>` : ""}</div>
+    <div class="hinh" style="margin-top:8px"><img class="hinh-chinh" src="${k.anh.ket_qua}"></div>
     <div class="chu-giai">${CHU_GIAI}${k.anh.so_sanh ? " · " + CHU_GIAI_SS : ""}<span style="margin-left:auto">${esc(ten)} · ${k.thoi_gian} giây</span></div>
     ${k.canh_bao.filter(c => !c.startsWith("Đã khoanh")).map(c => `<div class="canh">${esc(c)}</div>`).join("")}
     ${dong ? `<h3>Chi tiết từng vết nứt</h3><table><tr><th>#</th><th>Loại</th><th>Mức độ</th><th>Dài</th><th>Rộng</th><th>Vị trí</th></tr>${dong}</table>` : ""}
@@ -574,8 +573,8 @@ function hien_mot(noi, k, ten, tu_lich_su){
       ${dong ? `<button class="nut nho" data-viec="tai_csv">Tải bảng CSV</button>` : ""}
       ${tu_lich_su ? "" : `<button class="nut nho" data-viec="buoc">Xem các bước xử lý của ảnh này</button>`}
     </div>`;
-  noi.querySelectorAll(".chuyen button").forEach(b => b.onclick = () => {
-    noi.querySelectorAll(".chuyen button").forEach(x => x.classList.remove("bat")); b.classList.add("bat");
+  noi.querySelectorAll("[data-chuyen] button").forEach(b => b.onclick = () => {
+    noi.querySelectorAll("[data-chuyen] button").forEach(x => x.classList.remove("chon")); b.classList.add("chon");
     noi.querySelector(".hinh-chinh").src = k.anh[b.dataset.a];
   });
   const goc_ten = ten.replace(/\.[^.]+$|\s.*$/g, "");
