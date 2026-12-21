@@ -124,9 +124,26 @@ h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--c
 .loai{background:var(--chinh-nhat);color:var(--chinh)}
 th{background:#f6f9ff}
 .tien-do div{background:linear-gradient(90deg,var(--chinh),var(--tim))}
+/* Phóng to ảnh: bấm vào ảnh kết quả / ảnh các bước / ảnh so sánh */
+.hinh img,.anh-buoc img,#chi_tiet_bo img{cursor:zoom-in}
+#phong_to{position:fixed;inset:0;z-index:100;background:rgba(8,14,28,.94);display:none;flex-direction:column}
+#phong_to.mo{display:flex}
+#phong_to .thanh{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#e5edff;font-size:14px}
+#phong_to .thanh b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phong_to button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+#phong_to button:hover{background:rgba(255,255,255,.22)}
+#phong_to .khung{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:0 16px 16px}
+#phong_to .khung img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;image-rendering:auto}
+#phong_to.that img{max-width:none;max-height:none;cursor:zoom-out}
+#phong_to .khung img{width:auto;height:auto}
+#phong_to:not(.that) .khung img{width:100%;height:100%}
 </style>
 </head>
 <body>
+<div id="phong_to"><div class="thanh"><b id="pt_ten"></b>
+  <button id="pt_truoc" title="Ảnh trước (phím ←)">◀</button><button id="pt_sau" title="Ảnh sau (phím →)">▶</button>
+  <button id="pt_that" title="Xem đúng kích thước thật">Kích thước thật</button><button id="pt_dong" title="Đóng (phím Esc)">✕ Đóng</button></div>
+  <div class="khung"><img id="pt_anh" alt=""></div></div>
 <header>
   <div class="khung">
     <div class="dau-trang">
@@ -551,7 +568,7 @@ function ve_bo(noi, lan, tien_do){
     ${lan.dung_giua_chung ? `<div class="canh">Đã dừng giữa chừng: chấm được ${lan.anh.length}/${lan.tong_so} ảnh.</div>` : ""}
     <div class="so" style="margin-top:14px"><div class="o"><small>Số ảnh đã chấm</small><b>${xong}${tien_do ? "/" + tien_do.tong : ""}</b></div>${the_so}</div>
     <div id="chi_tiet_bo"></div>
-    ${dong ? `<h3>Từng ảnh <span class="phu" style="font-weight:400">· bấm một dòng để xem máy đúng / sai ở đâu</span></h3>
+    ${dong ? `<h3>Từng ảnh <span class="phu" style="font-weight:400">· bấm một dòng để xem máy đúng / sai ở đâu, bấm vào ảnh để phóng to</span></h3>
       <table><tr><th>#</th><th>Ảnh</th>${tb.F1 != null ? "<th>P</th><th>R</th><th>F1</th>" : "<th colspan='2'>Nhãn → máy</th><th>Kết quả</th>"}<th>Điểm</th><th>Xếp loại</th></tr>${dong}</table>` : ""}`;
   noi.querySelectorAll("tr.bam").forEach(tr => tr.onclick = () => {
     noi.querySelectorAll("tr.bam").forEach(x => x.classList.remove("chon")); tr.classList.add("chon");
@@ -675,6 +692,35 @@ const DCX = [["CRACK500 (Mỹ)", "2.5", .65, .20, .27], ["GAPs (Đức)", "2.5",
              ["Sylvie Chambon (Pháp)", "2.5", .74, .31, .32], ["CrackForest (Bắc Kinh)", "2.5", .93, .76, .81], ["UNETI (Việt Nam)", "3.0", null, null, null, .925]];
 $("#bang_dcx").innerHTML = `<tr><th>Bộ ảnh</th><th>Độ nhạy</th><th>P</th><th>R</th><th>F1</th><th>Acc</th></tr>` +
   DCX.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${pt(d[2])}</td><td>${pt(d[3])}</td><td><b>${pt(d[4])}</b></td><td>${pt(d[5])}</td></tr>`).join("");
+
+// ================= PHÓNG TO ẢNH (bấm vào ảnh) =================
+let pt_nhom = [], pt_i = 0;
+function pt_hien(){
+  const im = pt_nhom[pt_i], cap = im.closest("figure")?.querySelector("figcaption")?.textContent || "";
+  $("#pt_anh").src = im.src;
+  $("#pt_ten").textContent = (pt_nhom.length > 1 ? `${pt_i + 1} / ${pt_nhom.length} · ` : "") + cap;
+  $("#pt_truoc").style.display = $("#pt_sau").style.display = pt_nhom.length > 1 ? "" : "none";
+}
+document.addEventListener("click", e => {
+  const im = e.target.closest(".hinh img, .anh-buoc img, #chi_tiet_bo img");
+  if (!im || !im.src) return;
+  const vung = im.closest(".anh-buoc, .hinh, #chi_tiet_bo");
+  pt_nhom = [...vung.querySelectorAll("img")].filter(x => x.src); pt_i = pt_nhom.indexOf(im);
+  $("#phong_to").className = "mo"; pt_hien();
+});
+const pt_dong = () => $("#phong_to").className = "";
+const pt_qua = d => { pt_i = (pt_i + d + pt_nhom.length) % pt_nhom.length; pt_hien(); };
+$("#pt_dong").onclick = pt_dong;
+$("#pt_truoc").onclick = () => pt_qua(-1);
+$("#pt_sau").onclick = () => pt_qua(1);
+$("#pt_that").onclick = $("#pt_anh").onclick = () => $("#phong_to").classList.toggle("that");
+$("#phong_to .khung").onclick = e => { if (e.target.classList.contains("khung")) pt_dong(); };
+document.addEventListener("keydown", e => {
+  if (!$("#phong_to").classList.contains("mo")) return;
+  if (e.key === "Escape") pt_dong();
+  else if (e.key === "ArrowLeft") pt_qua(-1);
+  else if (e.key === "ArrowRight") pt_qua(1);
+});
 </script>
 </body>
 </html>
