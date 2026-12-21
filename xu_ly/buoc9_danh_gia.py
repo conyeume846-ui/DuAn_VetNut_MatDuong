@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """(9) Đánh giá độ chính xác: so với đáp án vẽ tay (Precision, Recall, F1) và đọc các bộ ảnh train / validation / test."""
-from scipy.io import loadmat                                  # đọc đáp án dạng .mat (CrackForest gốc)
 from .buoc8_xuat_ket_qua import *
 
 def prf(tp_du_doan, tong_du_doan, tp_dap_an, tong_dap_an):
@@ -53,6 +52,7 @@ def tim_dap_an(goc, f):
 def doc_dap_an(p, kich_thuoc):
     """Đọc đáp án thành ảnh nhị phân 0 / 255 cùng kích thước với mặt nạ vết nứt của máy."""
     if p.endswith(".mat"):
+        from scipy.io import loadmat                              # đáp án dạng .mat (CrackForest bản gốc)
         da = np.uint8(loadmat(p)["groundTruth"][0, 0]["Segmentation"] > 1) * 255
     else:
         da = np.uint8(cv2.imdecode(np.fromfile(p, np.uint8), cv2.IMREAD_GRAYSCALE) > 127) * 255        # trắng là vết nứt
