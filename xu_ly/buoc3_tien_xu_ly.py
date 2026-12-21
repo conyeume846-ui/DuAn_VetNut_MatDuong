@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Bước 2 — Tiền xử lý: cân bằng trắng, bilateral, mở xám, log (CT 5.7, CT 3.6, CT 6.11, CT 2.8)."""
-from .chat_luong import *
+"""(3) Tiền xử lý: cân bằng trắng, bilateral, mở xám, log (CT 5.7, CT 3.6, CT 6.11, CT 2.8)."""
+from .buoc4_chat_luong import *
 
 def can_bang_trang(anh):
     """Cân bằng trắng “thế giới xám”: đưa trung bình ba kênh về bằng nhau (CT 5.7)."""
@@ -15,7 +15,7 @@ def anh_log(g):
 
 
 def tien_xu_ly(anh, ch=CAU_HINH):
-    """Trả về từ điển ảnh của từng bước. 'xam' dùng cho ổ gà, 'xoa_hat_da' dùng cho vết nứt."""
+    """Trả về từ điển ảnh của từng bước. 'xoa_hat_da' là đầu vào của công đoạn 2 (tìm vết nứt)."""
     b = {}
     b["can_bang_trang"] = can_bang_trang(anh)
     b["xam"] = cv2.cvtColor(b["can_bang_trang"], cv2.COLOR_BGR2GRAY)
@@ -24,5 +24,3 @@ def tien_xu_ly(anh, ch=CAU_HINH):
     L = anh_log(b["xoa_hat_da"])                                                                 # CT 2.8
     b["log"] = np.uint8(255 * L / np.log(256))                    # chỉ để hiển thị: c = 255 / log(1 + 255)
     return b
-
-

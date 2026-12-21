@@ -3,7 +3,8 @@ h1{color:#0b5394;border-bottom:3px solid #0b5394;padding-bottom:8px}h2{color:#0b
 h3{color:#274e13}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #c9cfd8;padding:6px 10px;text-align:left;vertical-align:top}
 th{background:#e8eef7}tr:nth-child(even) td{background:#f7f9fc}code{background:#f1f3f5;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace}
 pre{background:#1e2430;color:#e6e6e6;padding:12px 14px;border-radius:6px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
-hr{border:none;border-top:1px dashed #bbb;margin:28px 0}</style></head><body><h1>Hướng dẫn chạy dự án: Phát hiện và đánh giá vết nứt mặt đường nhựa bằng xử lý ảnh</h1>
+hr{border:none;border-top:1px dashed #bbb;margin:28px 0}</style></head><body>
+<h1>Hướng dẫn chạy dự án: Phát hiện và đánh giá vết nứt mặt đường nhựa bằng xử lý ảnh</h1>
 <p>File này dành cho người <strong>chưa từng chạy Python</strong>. Bạn chỉ cần làm theo đúng thứ tự từ trên xuống.</p>
 <hr />
 <h2>Phần 0. Dự án này làm gì?</h2>
@@ -85,8 +86,11 @@ hr{border:none;border-top:1px dashed #bbb;margin:28px 0}</style></head><body><h1
 <ol>
 <li>Trong thư mục dự án, <strong>nhấp đúp <code>CHAY_WEB.bat</code></strong>. Lần đầu nó tự cài thư viện (2–5 phút).</li>
 <li>Trình duyệt tự mở trang <code>http://localhost:8000</code>.</li>
-<li><strong>Kéo ảnh vào ô 📷</strong> (kéo được nhiều ảnh một lúc). Kết quả hiện ngay: điểm, số vết nứt, ảnh tô màu, bảng chi tiết, các bước xử lý.</li>
+<li>Thẻ <strong>Phân tích ảnh</strong>: kéo ảnh vào ô tải ảnh (kéo được nhiều ảnh một lúc) hoặc bấm <strong>Dùng ảnh mẫu</strong>. Kết quả hiện ngay: điểm, số vết nứt, ảnh tô màu, bảng chi tiết.</li>
 <li>Chỉnh <strong>Tỉ lệ mm</strong>, <strong>Độ nhạy</strong>, bật/tắt <strong>Khoanh mặt đường</strong> rồi bấm <strong>Phân tích lại</strong>.</li>
+<li>Thẻ <strong>Chấm bộ ảnh có nhãn</strong>: bấm <strong>Chọn thư mục bộ ảnh</strong>, chọn ví dụ <code>ẢNH\05_CrackForest_BacKinh</code>, chọn tập (<code>3_TEST</code>), số ảnh tối đa, bấm <strong>Bắt đầu chấm</strong>. Ra P / R / F1 từng ảnh; bấm một dòng để xem ảnh so sánh (xanh lá = đúng, đỏ = thừa, xanh dương = sót).</li>
+<li>Thẻ <strong>Các bước xử lý</strong>: bấm số (1) … (9) để xem ảnh của bước đó, công thức trong giáo trình, file và dòng code.</li>
+<li>Thẻ <strong>Lịch sử</strong>: mọi lần phân tích / chấm đều tự lưu trong trình duyệt. Bấm <strong>Xem</strong> để mở lại; <strong>Xuất file lịch sử</strong> để mang sang máy khác (bên kia bấm <strong>Nhập file lịch sử</strong>).</li>
 <li>Dùng xong thì đóng cửa sổ đen.</li>
 </ol>
 <p>Trang web chạy ngay trên máy bạn, ảnh <strong>không gửi lên mạng</strong>. Các phần dưới đây là cách chạy bằng lệnh, dành cho người muốn chạy cả thư mục hoặc đo độ chính xác.</p>
@@ -351,13 +355,13 @@ hr{border:none;border-top:1px dashed #bbb;margin:28px 0}</style></head><body><h1
 <ol>
 <li>Vào https://colab.research.google.com và đăng nhập Google.</li>
 <li>Chọn <strong>Tệp (File) → Tải sổ tay lên (Upload notebook)</strong>, rồi chọn <code>DuAnHuHongMatDuong_Colab.ipynb</code> trong thư mục dự án.</li>
-<li>Chạy <strong>lần lượt từng ô</strong> từ ô 1 đến ô 13: bấm vào ô rồi nhấn <strong>Shift + Enter</strong>. Chờ ô trước có dấu tích xanh rồi mới chạy ô sau.</li>
+<li>Chạy 9 ô <strong>(1) … (9)</strong>: mỗi ô là đúng một file <code>buoc1</code> … <code>buoc9</code> trong <code>xu_ly/</code>. Bấm <strong>Thời gian chạy → Chạy tất cả</strong>, hoặc chạy từng ô bằng <strong>Shift + Enter</strong>. Bấm <strong>☰ Mục lục</strong> bên trái để nhảy tới bước muốn xem.</li>
 <li>Sau đó dùng tiếp:</li>
-<li><strong>Ô 14</strong>: giao diện chọn ảnh, kéo thanh chỉnh tham số, bấm Phân tích.</li>
-<li><strong>Ô 15</strong>: bấm <strong>Chọn tệp</strong> để tải lên file ZIP của một bộ ảnh, chương trình ra trang báo cáo.</li>
-<li><strong>Ô 16</strong>: đo độ chính xác 6 bộ. Cần file <code>ANH_DO_CHINH_XAC.zip</code> nằm trong Google Drive.</li>
+<li><strong>Ô A</strong>: chạy thử một ảnh (ảnh mẫu hoặc ảnh của bạn), hiện 12 ảnh trung gian.</li>
+<li><strong>Ô B</strong>: bấm <strong>Chọn tệp</strong>, chọn một file ZIP trong <code>ẢNH\ZIP_CHO_COLAB</code> (ví dụ <code>05_CrackForest_BacKinh_3_TEST.zip</code>), ra P / R / F1 từng ảnh.</li>
+<li><strong>Ô C</strong>: chọn độ nhạy theo train / validation / test cho cả 6 bộ. Cần file <code>ANH_DO_CHINH_XAC.zip</code> nằm trong Google Drive.</li>
 </ol>
-<p>⚠️ Mỗi lần mở lại Colab hoặc bị ngắt kết nối thì phải <strong>chạy lại từ ô 1</strong>.</p>
+<p>⚠️ Mỗi lần mở lại Colab hoặc bị ngắt kết nối thì phải <strong>chạy lại từ ô (1)</strong>.</p>
 <hr />
 <h2>Phần 8. Gặp lỗi thì làm gì?</h2>
 <table>
@@ -439,21 +443,21 @@ hr{border:none;border-top:1px dashed #bbb;margin:28px 0}</style></head><body><h1
 ├── main.py                      ← phân tích 1 ảnh / 1 thư mục (Phần 3, 4)
 ├── danh_gia_bo_anh.py           ← đo độ chính xác (Phần 6)
 ├── DuAnHuHongMatDuong_Colab.ipynb ← bản chạy trên Google Colab (Phần 7)
-├── xu_ly/                       ← code xử lý ảnh, mỗi file một bước:
-│   ├── cau_hinh.py              ←   bảng tham số CAU_HINH (muốn chỉnh ngưỡng thì sửa ở đây)
-│   ├── chat_luong.py            ←   kiểm tra ảnh tối / chói / mờ
-│   ├── tien_xu_ly.py            ←   ảnh 2–5 ở Phần 5
-│   ├── khoanh_mat_duong.py      ←   CÔNG ĐOẠN 1 (ảnh 6–7)
-│   ├── vet_nut.py               ←   CÔNG ĐOẠN 2 (ảnh 8–10)
-│   ├── phan_loai.py             ←   loại nứt, mức độ, điểm trừ theo ASTM
-│   ├── he_thong.py              ←   ghép tất cả thành hàm phan_tich(anh)
-│   ├── xuat_ket_qua.py          ←   vẽ ảnh kết quả, lưu PNG / CSV / JSON
-│   ├── danh_gia.py              ←   tính P / R / F1, quy trình train / validation / test
-│   ├── anh_mau.py, o_ga.py      ←   ảnh mẫu để kiểm thử; ổ gà (mặc định tắt)
+├── xu_ly/                       ← code xử lý ảnh; số trong tên file = thứ tự chạy
+│   ├── buoc1_cau_hinh.py          ← (1) thư viện, bảng tham số CAU_HINH, đọc / ghi ảnh
+│   ├── buoc2_he_thong.py          ← (2) ĐIỀU PHỐI: phan_tich(anh) gọi (3)→(7) rồi chấm điểm 0–100
+│   ├── buoc3_tien_xu_ly.py        ← (3) cân bằng trắng, xám, bilateral, xóa hạt đá, log
+│   ├── buoc4_chat_luong.py        ← (4) cảnh báo ảnh tối / chói / mờ
+│   ├── buoc5_khoanh_mat_duong.py  ← (5) CÔNG ĐOẠN 1: khoanh mặt đường
+│   ├── buoc6_vet_nut.py           ← (6) CÔNG ĐOẠN 2: tìm và đo vết nứt
+│   ├── buoc7_phan_loai.py         ← (7) loại nứt, mức độ, xếp loại ASTM
+│   ├── buoc8_xuat_ket_qua.py      ← (8) vẽ kết quả, lưu PNG / CSV / JSON
+│   ├── buoc8_giao_dien_web.py     ← (8) nối với trang web; chấm luôn nếu ảnh có đáp án
+│   └── buoc9_danh_gia.py          ← (9) P / R / F1 theo train / validation / test
 ├── du_lieu/                     ← hướng dẫn về bộ ảnh
 └── ket_qua/                     ← kết quả sinh ra mỗi lần chạy
 </code></pre>
-<p><strong>Muốn chỉnh tham số?</strong> Mở <code>xu_ly\cau_hinh.py</code> bằng Notepad, tìm <code>CAU_HINH</code>, sửa con số rồi lưu lại. Mỗi dòng đều có chú thích tiếng Việt. Ví dụ, để máy bắt được cả vết nứt mờ thì giảm <code>"nut_k_cao": 3.0</code> xuống <code>2.5</code>.</p>
+<p><strong>Muốn chỉnh tham số?</strong> Mở <code>xu_ly\buoc1_cau_hinh.py</code> bằng Notepad, tìm <code>CAU_HINH</code>, sửa con số rồi lưu lại. Mỗi dòng đều có chú thích tiếng Việt. Ví dụ, để máy bắt được cả vết nứt mờ thì giảm <code>"nut_k_cao": 3.0</code> xuống <code>2.5</code>.</p>
 <hr />
 <h2>Tóm tắt nhanh (cho người đã cài xong)</h2>
 <pre><code class="language-powershell">python main.py &quot;đường_dẫn_ảnh.jpg&quot; --hien          # 1 ảnh, xem các bước
@@ -461,4 +465,6 @@ python main.py &quot;đường_dẫn_thư_mục&quot;                 # cả th�
 python main.py &quot;ảnh.jpg&quot; --khong-khoanh            # so sánh khi tắt công đoạn 1
 python danh_gia_bo_anh.py &quot;thư_mục_ANH&quot;            # đo độ chính xác
 </code></pre>
-<p>Kết quả luôn nằm trong thư mục <code>ket_qua</code>.</p></body></html>
+<p>Kết quả luôn nằm trong thư mục <code>ket_qua</code>.</p>
+</body>
+</html>

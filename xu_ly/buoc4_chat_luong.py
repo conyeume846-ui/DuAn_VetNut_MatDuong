@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Bước 1 — Kiểm tra chất lượng ảnh (CT 2.3, CT 4.9)."""
-from .anh_mau import *
+"""(4) Kiểm tra chất lượng ảnh (CT 2.3, CT 4.9)."""
+from .buoc1_cau_hinh import *
 
 def danh_gia_anh(f):
     """Các chỉ số đánh giá phân bố mức xám của ảnh xám 8 bit (CT 2.3)."""
@@ -42,5 +42,3 @@ def kiem_tra_chat_luong(xam):
     if cs["var_laplacian"] < 30 or cs["tan_so_cao_%"] < 0.5:
         canh_bao.append("Ảnh có thể bị mờ / rung: vết nứt mảnh khó phát hiện, nên chụp lại.")
     return cs, canh_bao
-
-

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Đánh giá độ chính xác: so với đáp án vẽ tay (Precision, Recall, F1) và đọc các bộ ảnh train / validation / test."""
-from .xuat_ket_qua import *
+"""(9) Đánh giá độ chính xác: so với đáp án vẽ tay (Precision, Recall, F1) và đọc các bộ ảnh train / validation / test."""
+from scipy.io import loadmat                                  # đọc đáp án dạng .mat (CrackForest gốc)
+from .buoc8_xuat_ket_qua import *
 
 def prf(tp_du_doan, tong_du_doan, tp_dap_an, tong_dap_an):
     p = tp_du_doan / tong_du_doan if tong_du_doan else (1.0 if tong_dap_an == 0 else 0.0)
@@ -8,38 +9,30 @@ def prf(tp_du_doan, tong_du_doan, tp_dap_an, tong_dap_an):
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)
 
 
-def danh_gia_mot_anh(kq, nut_da, og_da, dung_sai=3):
+def danh_gia_mot_anh(mask_may, dap_an, dung_sai=3):
+    """So mặt nạ vết nứt của máy với đáp án vẽ tay (cùng kích thước, 0 / 255).
+    Lệch trong vòng `dung_sai` điểm ảnh vẫn tính là đúng (người vẽ tay cũng lệch 1–3 điểm ảnh).
+      P  (độ chuẩn)  = phần máy vẽ nằm gần đáp án / toàn bộ phần máy vẽ
+      R  (độ phủ)    = phần đáp án được máy vẽ trúng / toàn bộ đáp án
+      F1             = trung bình điều hòa của P và R"""
     K = phan_tu(2 * dung_sai + 1)
-    du, da = kq["mask_nut"] > 0, nut_da > 0
-    p, r, f1 = prf(np.sum(du & (cv2.dilate(nut_da, K) > 0)), du.sum(), np.sum(da & (cv2.dilate(kq["mask_nut"], K) > 0)), da.sum())
-    dai_da = skeletonize(da).sum()
-    dai_du = sum(d["dai_px"] for d in kq["hu_hong"] if d["loai"] == "vet_nut")
-    # Ổ gà theo đối tượng
-    n, nhan = cv2.connectedComponents(og_da)
-    dap_an = [nhan == i for i in range(1, n)]
-    du_og = [d["mask"] > 0 for d in kq["hu_hong"] if d["loai"] == "o_ga"]
-    khop_du, khop_da, sai_so_dt = set(), set(), []
-    for i, a in enumerate(dap_an):
-        for j, b in enumerate(du_og):
-            iou = np.sum(a & b) / np.sum(a | b)
-            if iou >= 0.3:
-                khop_da.add(i)
-                khop_du.add(j)
-                sai_so_dt.append(abs(b.sum() - a.sum()) / a.sum())
-    po, ro, fo = prf(len(khop_du), len(du_og), len(khop_da), len(dap_an))
-    m_og, m_da = kq["mask_o_ga"] > 0, og_da > 0
-    iou_og = np.sum(m_og & m_da) / np.sum(m_og | m_da) if np.any(m_og | m_da) else 1.0
-    return {"nut_P": p, "nut_R": r, "nut_F1": f1,
-            "sai_so_dai_nut_%": 100 * abs(dai_du - dai_da) / dai_da if dai_da else np.nan,
-            "og_P": po, "og_R": ro, "og_F1": fo, "og_IoU": iou_og,
-            "sai_so_dt_og_%": 100 * np.mean(sai_so_dt) if sai_so_dt else np.nan,
-            "so_hu_hong": len(kq["hu_hong"]), "thoi_gian_s": kq["thoi_gian_s"]}
+    du, da = mask_may > 0, dap_an > 0
+    p, r, f1 = prf(np.sum(du & (cv2.dilate(dap_an, K) > 0)), du.sum(), np.sum(da & (cv2.dilate(mask_may, K) > 0)), da.sum())
+    return {"P": p, "R": r, "F1": f1}
 
+
+def anh_so_sanh(anh, mask_may, dap_an, dung_sai=3):
+    """Ảnh tô màu để xem máy đúng / sai ở đâu: xanh lá = máy tìm đúng, đỏ = máy tìm thừa, xanh dương = máy bỏ sót."""
+    K = phan_tu(2 * dung_sai + 1)
+    du, da = mask_may > 0, dap_an > 0
+    ra = (anh * 0.5).astype(np.uint8)                                    # làm tối ảnh gốc cho màu nổi lên
+    ra[du & (cv2.dilate(dap_an, K) > 0)] = (0, 200, 0)                   # đúng
+    ra[du & ~(cv2.dilate(dap_an, K) > 0)] = (0, 0, 255)                  # thừa
+    ra[da & ~(cv2.dilate(mask_may, K) > 0)] = (255, 120, 0)              # sót
+    return ra
 
 
 # ---------------- Đọc bộ ảnh có đáp án, chia 3 tập: train / validation / test ----------------
-from scipy.io import loadmat                                  # đọc đáp án dạng .mat (CrackForest)
-
 DUOI_ANH = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
 TEN_THU_MUC_HONG = ("hong", "potholes", "pothole", "cracked")
 TEN_THU_MUC_LANH = ("lanh", "normal", "uncracked")
@@ -93,8 +86,8 @@ def do_mot_tap(ds, ch=CAU_HINH):
         except Exception:
             continue
         if da:
-            s = danh_gia_mot_anh(kq, doc_dap_an(da, kq["mask_nut"].shape[::-1]), np.zeros_like(kq["mask_nut"]))
-            P.append(s["nut_P"]); R.append(s["nut_R"]); F.append(s["nut_F1"])
+            s = danh_gia_mot_anh(kq["mask_nut"], doc_dap_an(da, kq["mask_nut"].shape[::-1]))
+            P.append(s["P"]); R.append(s["R"]); F.append(s["F1"])
         else:
             tong += 1
             dung += (len(kq["hu_hong"]) > 0) == nhan

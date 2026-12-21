@@ -4,7 +4,15 @@ Chỉ dùng kỹ thuật xử lý ảnh trong giáo trình (Chương 1–8). Kh�
 
 ## 🌐 Dùng thử ngay trên web
 
-**https://conyeume846-ui.github.io/DuAn_VetNut_MatDuong/**: mở link, kéo ảnh mặt đường vào. Lần đầu chờ khoảng 30 giây để tải bộ xử lý; ảnh được xử lý ngay trong trình duyệt, không gửi lên mạng.
+**https://conyeume846-ui.github.io/DuAn_VetNut_MatDuong/**: lần đầu chờ khoảng 30 giây để tải bộ xử lý; ảnh được xử lý ngay trong trình duyệt, không gửi lên mạng.
+
+| Thẻ | Dùng để |
+| --- | --- |
+| Phân tích ảnh | Kéo ảnh vào (hoặc bấm *Dùng ảnh mẫu*): điểm 0–100, xếp loại, ảnh tô màu, bảng từng vết nứt |
+| Chấm bộ ảnh có nhãn | Chọn thư mục một bộ ảnh (`image/` + `mask/`, hoặc `hong/` + `lanh/`): P / R / F1 từng ảnh, ảnh so sánh đúng / thừa / sót |
+| Các bước xử lý | Bấm (1) … (9): ảnh của bước đó, công thức trong giáo trình, file và dòng code |
+| Lịch sử | Mọi lần phân tích / chấm đều tự lưu; mở lại, xuất file, nhập file sang máy khác |
+| Giới thiệu | Đề tài, 2 công đoạn, bảng độ chính xác trên tập test |
 
 ## 🚀 Chạy trên máy
 
@@ -48,19 +56,17 @@ DuAn_VetNut_MatDuong/
 ├── main.py                      ← phân tích 1 ảnh hoặc cả thư mục ảnh
 ├── danh_gia_bo_anh.py           ← đo độ chính xác theo train / validation / test
 ├── DuAnHuHongMatDuong_Colab.ipynb ← bản notebook để chạy trên Google Colab
-├── xu_ly/                       ← toàn bộ code xử lý ảnh, mỗi file một bước
-│   ├── cau_hinh.py              ← tham số CAU_HINH, hàm đọc / ghi / hiển thị ảnh
-│   ├── anh_mau.py               ← tạo ảnh mẫu có đáp án để kiểm thử
-│   ├── chat_luong.py            ← B1: kiểm tra ảnh tối, chói, mờ
-│   ├── tien_xu_ly.py            ← B2: tiền xử lý
-│   ├── o_ga.py                  ← ổ gà (mặc định tắt) + hàm lấp lỗ
-│   ├── khoanh_mat_duong.py      ← CÔNG ĐOẠN 1
-│   ├── vet_nut.py               ← CÔNG ĐOẠN 2
-│   ├── phan_loai.py             ← loại nứt, mức độ, điểm trừ ASTM
-│   ├── he_thong.py              ← ghép tất cả: hàm phan_tich(anh)
-│   ├── xuat_ket_qua.py          ← vẽ kết quả, lưu PNG / JSON / CSV
-│   ├── giao_dien_web.py         ← cầu nối giữa trang web và phan_tich
-│   └── danh_gia.py              ← Precision / Recall / F1, quy trình 3 tập
+├── xu_ly/                       ← code xử lý ảnh; số trong tên file = thứ tự chạy
+│   ├── buoc1_cau_hinh.py          ← (1) thư viện, bảng tham số CAU_HINH, đọc / ghi ảnh
+│   ├── buoc2_he_thong.py          ← (2) ĐIỀU PHỐI: phan_tich(anh) gọi (3)→(7) rồi chấm điểm 0–100
+│   ├── buoc3_tien_xu_ly.py        ← (3) cân bằng trắng, xám, bilateral, xóa hạt đá, log
+│   ├── buoc4_chat_luong.py        ← (4) cảnh báo ảnh tối / chói / mờ
+│   ├── buoc5_khoanh_mat_duong.py  ← (5) CÔNG ĐOẠN 1: khoanh mặt đường
+│   ├── buoc6_vet_nut.py           ← (6) CÔNG ĐOẠN 2: tìm và đo vết nứt
+│   ├── buoc7_phan_loai.py         ← (7) loại nứt, mức độ, xếp loại ASTM
+│   ├── buoc8_xuat_ket_qua.py      ← (8) vẽ kết quả, lưu PNG / CSV / JSON
+│   ├── buoc8_giao_dien_web.py     ← (8) nối với trang web; chấm luôn nếu ảnh có đáp án
+│   └── buoc9_danh_gia.py          ← (9) P / R / F1 theo train / validation / test
 ├── du_lieu/                     ← hướng dẫn chuẩn bị bộ ảnh
 └── ket_qua/                     ← kết quả sinh ra khi chạy
 ```
@@ -85,13 +91,13 @@ python main.py "duong_dan\anh.jpg" --hien
 Phân tích cả thư mục ảnh, ví dụ bộ ảnh không nhãn:
 
 ```powershell
-python main.py "D:\check ảnh\ẢNH\07_ANH_KHONG_NHAN_Internet"
+python main.py "..\ẢNH\07_ANH_KHONG_NHAN_Internet"
 ```
 
 Đo độ chính xác trên 6 bộ ảnh có nhãn:
 
 ```powershell
-python danh_gia_bo_anh.py "D:\check ảnh\ẢNH"
+python danh_gia_bo_anh.py "..\ẢNH"
 ```
 
 Tùy chọn của `main.py`: `--mm 1.5` (tỉ lệ mm / điểm ảnh), `--khong-khoanh` (tắt công đoạn 1), `--ra thu_muc` (nơi lưu).

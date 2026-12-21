@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CÔNG ĐOẠN 1 — Khoanh vùng mặt đường, cắt bỏ phần dư thừa (trời, cây, cỏ, nhà...).
+"""(5) CÔNG ĐOẠN 1 — Khoanh vùng mặt đường, cắt bỏ phần dư thừa (trời, cây, cỏ, nhà...).
 
 Ý tưởng: mặt đường nhựa có màu XÁM (độ bão hòa S thấp), là MỘT VÙNG LIỀN LỚN và nằm ở NỬA DƯỚI ảnh.
   1. Đổi sang HSV, chọn điểm ảnh S thấp, V vừa phải            (CT 1.6 chọn vật theo màu, CT 5.2 HSV)
@@ -9,7 +9,14 @@
   5. Co mép mặt nạ vào một chút                                 (CT 6.3)
 Ảnh chụp gần (toàn mặt đường) hoặc ảnh xám (không có màu) thì mặt nạ phủ cả ảnh: kết quả không đổi.
 """
-from .o_ga import *
+from .buoc3_tien_xu_ly import *
+
+
+def lap_lo(b):
+    """Lấp lỗ bằng loang nền từ bên ngoài (CT 6.5)."""
+    loang = cv2.copyMakeBorder(b, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    cv2.floodFill(loang, None, (0, 0), 255)
+    return cv2.bitwise_or(b, cv2.bitwise_not(loang[1:-1, 1:-1]))
 
 
 def khoanh_mat_duong(anh, ch=CAU_HINH):

@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
-"""CÔNG ĐOẠN 2 — Tìm vết nứt: black-hat, ngưỡng trễ, đóng, vùng liên thông, xương hóa, Hough (CT 2.8, 6.6, 2.10, 7.2, 6.4, 1.11, 6.7, 7.5)."""
-from .khoanh_mat_duong import *
+"""(6) CÔNG ĐOẠN 2 — Tìm vết nứt: black-hat, ngưỡng trễ, đóng, vùng liên thông, xương hóa, Hough (CT 2.8, 6.6, 2.10, 7.2, 6.4, 1.11, 6.7, 7.5)."""
+from .buoc5_khoanh_mat_duong import *
+
+
+def hien_bh(bh):
+    """Ảnh black-hat trên ảnh log (số thực, 0 … ~1) → ảnh 8 bit để hiển thị: 0.5 (tối hơn nền ~40%) ↦ 255."""
+    return np.uint8(np.clip(510 * bh, 0, 255))
+
 
 def nguong_tre(anh, cao, thap):
     """Ngưỡng trễ: giữ vùng (≥ thấp) nào có ít nhất một điểm ≥ cao (như bước cuối của Canny, CT 7.2)."""
@@ -85,4 +91,3 @@ def phat_hien_vet_nut(g, ch=CAU_HINH, vung_loai_tru=None):
         ds.append({"loai": "vet_nut", "mask": mi, "xuong": xuong,
                    "dien_tich_px": int(tk[i, cv2.CC_STAT_AREA]), **dt})
     return ds, mask, {"nut_black_hat": hien_bh(bh), "nut_nhi_phan": b, "nut_nguong": float(cao)}
-

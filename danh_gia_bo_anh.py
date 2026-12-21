@@ -6,12 +6,12 @@ Mỗi bộ ảnh phải có dạng:
     <bộ>/2_VALIDATION/...
     <bộ>/3_TEST/...
 Cách chạy:
-    python danh_gia_bo_anh.py "D:/.../check ảnh/ẢNH"
+    python danh_gia_bo_anh.py "../ẢNH"
 Kết quả: bảng in ra màn hình và file ket_qua/do_chinh_xac.csv
 """
 import argparse
 
-from xu_ly.danh_gia import *
+from xu_ly.buoc9_danh_gia import *
 
 CAC_NGUONG = [(1.5, 1.0), (2.0, 1.3), (2.5, 1.6), (3.0, 1.9), (3.5, 2.2), (4.0, 2.5), (4.5, 2.8)]   # các cặp (k_cao, k_thap) đem thử
 

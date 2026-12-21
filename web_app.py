@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 """Giao diện web chạy trên máy: python web_app.py  rồi mở http://localhost:8000
 Chỉ dùng thư viện có sẵn của Python (http.server) để phục vụ trang; phần xử lý ảnh là gói xu_ly."""
-import base64
-import json
 import os
 import sys
 import threading
@@ -10,7 +8,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-from xu_ly.giao_dien_web import *    # noqa: E402  (xu_ly_yeu_cau, phan_tich_json)
+from xu_ly.buoc8_giao_dien_web import *    # noqa: E402  (xu_ly_yeu_cau, phan_tich_json)
 
 CONG = int(os.environ.get("PORT", 8000))
 TRANG = os.path.join("web", "index.html")
@@ -27,9 +25,14 @@ class XuLy(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             with open(TRANG, "rb") as f:
-                self._gui(200, "text/html; charset=utf-8", f.read())
-        else:
-            self._gui(404, "text/plain", b"not found")
+                return self._gui(200, "text/html; charset=utf-8", f.read())
+        # ảnh mẫu trong web/mau/ (chỉ phục vụ file nằm bên trong thư mục web)
+        duong = os.path.normpath(os.path.join("web", self.path.split("?")[0].lstrip("/")))
+        if duong.startswith("web" + os.sep) and os.path.isfile(duong):
+            kieu = {".jpg": "image/jpeg", ".png": "image/png"}.get(os.path.splitext(duong)[1].lower(), "application/octet-stream")
+            with open(duong, "rb") as f:
+                return self._gui(200, kieu, f.read())
+        self._gui(404, "text/plain", b"not found")
 
     def do_POST(self):
         if self.path != "/phan_tich":

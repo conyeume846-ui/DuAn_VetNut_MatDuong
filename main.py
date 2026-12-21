@@ -10,7 +10,7 @@ Kết quả cho mỗi ảnh (trong thư mục --ra): <tên>_ket_qua.png, <tên>.
 import argparse
 import os
 
-from xu_ly.danh_gia import *
+from xu_ly.buoc9_danh_gia import *
 
 
 def cac_anh(duong_dan):

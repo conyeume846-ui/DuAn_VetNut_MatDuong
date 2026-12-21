@@ -1,22 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Thư viện, hàm dùng chung (đọc / ghi / hiển thị ảnh) và bảng tham số CAU_HINH (CT 1.1, CT 1.10)."""
-
-
+"""(1) Thư viện, hàm dùng chung (đọc / ghi / hiển thị ảnh) và bảng tham số CAU_HINH (CT 1.1, CT 1.10)."""
 import os
 import json
 import csv
 import time
-import zipfile
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 from skimage.morphology import skeletonize          # xương hóa (Chương 6); Colab đã cài sẵn scikit-image
-
-try:
-    from google.colab import files                  # chỉ có trên Colab: tải file lên / xuống
-    TREN_COLAB = True
-except ImportError:
-    TREN_COLAB = False
 
 
 def hien(*ds, cot=None):
@@ -80,27 +71,16 @@ CAU_HINH = {
     "nut_dai_rong_min": 5.0,       # dài / rộng tối thiểu để là vết nứt (vật thon dài)
     "nut_re_nhanh_luoi": 3,        # từ 3 điểm rẽ nhánh ...
     "nut_dong_huong_luoi": 0.5,    # ... và độ đồng hướng < 0.5 thì là nứt mạng lưới (da cá sấu)
-    # Ổ gà (dự án tập trung VẾT NỨT trên đường nhựa nên mặc định TẮT; đổi True nếu muốn tìm cả ổ gà)
-    "tim_o_ga": False,
-    "o_ga_thu_nho": 4,             # tìm ổ gà trên ảnh thu nhỏ 4 lần (ổ gà lớn nên không mất chi tiết, nhanh hơn nhiều)
-    "o_ga_K_ti_le": 0.3,           # phần tử black-hat = 30% cạnh ngắn của ảnh
-    "o_ga_k_nguong": 4.0,          # điểm ảnh ứng viên: black-hat > 4.0 × trung vị của ảnh black-hat
-    "o_ga_k_vung": 5.0,            # cả vùng: black-hat trung bình > 5.0 × trung vị (loại vết dầu, vùng hơi tối)
-    "o_ga_dien_tich_min_m2": 0.01, # 0.01 m² = 10 × 10 cm
-    "o_ga_do_dac_min": 0.6,
-    "o_ga_dai_rong_max": 4.0,
     # Mức độ (Nhẹ / Trung bình / Nặng) — theo mốc bề rộng vết nứt của ASTM D6433 (đường nhựa)
     "nut_rong_mm": (10, 76),                # rộng < 10 mm: nhẹ; 10–76 mm: trung bình; > 76 mm: nặng
     "luoi_dien_tich_nang_m2": 0.5,          # nứt mạng lưới rộng hơn 0.5 m²: nặng
-    "o_ga_duong_kinh_mm": (200, 450),       # đường kính tương đương ≤ 200: nhẹ; ≤ 450: trung bình; lớn hơn: nặng
-    "o_ga_toi_sau_pct": 45,                 # tối hơn mặt đường xung quanh ≥ 45% (sâu, đọng nước): tăng một mức
     "vung_dem_mm": 100,                     # vùng ảnh hưởng = vùng hư hỏng nới rộng thêm 10 cm
 }
 MUC_DO = ["Nhẹ", "Trung bình", "Nặng"]
 MUC_DO_KHONG_DAU = ["NHE", "TB", "NANG"]
 MAU_MUC = [(0, 215, 255), (0, 128, 255), (0, 0, 230)]       # B, G, R: vàng, cam, đỏ
 
-# Công đoạn 1 — khoanh vùng mặt đường (xu_ly/khoanh_mat_duong.py)
+# Công đoạn 1 — khoanh vùng mặt đường (xu_ly/buoc5_khoanh_mat_duong.py)
 CAU_HINH.update({
     "khoanh_mat_duong": True,        # False: dùng cả ảnh như trước
     "mat_duong_dE_max": 22,          # khoảng cách màu Lab tối đa tới màu mẫu của mặt đường (CT 5.4)

@@ -1,8 +1,8 @@
 # Dữ liệu ảnh
 
-Bộ ảnh nặng (khoảng 3 GB) nên không để trong thư mục dự án. Bộ ảnh nằm ở:
+Bộ ảnh nặng (khoảng 600 MB) nên không để trong thư mục dự án (không đưa lên GitHub). Bộ ảnh nằm ngay cạnh dự án:
 
-`D:\check ảnh\ẢNH`
+`DU_AN_XLA\ẢNH` (tức là `..\ẢNH` khi đứng trong thư mục dự án)
 
 ## Cấu trúc mỗi bộ (đều có nhãn)
 
@@ -36,6 +36,6 @@ Tập test giữ nguyên như trước. Validation lấy ngẫu nhiên (seed 42)
 
 | Muốn làm | Dùng file | Ở đâu |
 | --- | --- | --- |
-| Đo độ chính xác 6 bộ (ô 16 Colab) | `ANH_DO_CHINH_XAC.zip` (74 MB) | `check ảnh\DUA_LEN_DRIVE_XLA` → kéo vào Google Drive |
-| Xem báo cáo từng bộ (ô 15 Colab) | `<bộ>_3_TEST.zip` | `check ảnh\ẢNH_ZIP` → bấm Chọn tệp ở ô 15 |
-| Chạy trên máy | thư mục `ẢNH` | `python danh_gia_bo_anh.py "…\ẢNH"` |
+| Đo độ chính xác 6 bộ (ô 16 Colab) | `ANH_DO_CHINH_XAC.zip` (74 MB) | `ẢNH\ZIP_CHO_COLAB` → kéo vào Google Drive |
+| Xem báo cáo từng bộ (ô 15 Colab) | `<bộ>_3_TEST.zip` | `ẢNH\ZIP_CHO_COLAB` → bấm Chọn tệp ở ô 15 |
+| Chạy trên máy | thư mục `ẢNH` | `python danh_gia_bo_anh.py "..\ẢNH"` |

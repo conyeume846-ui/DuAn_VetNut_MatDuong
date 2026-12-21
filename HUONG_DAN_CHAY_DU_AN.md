@@ -89,9 +89,12 @@ Máy sẽ tải OpenCV, NumPy, scikit-image… Mất khoảng 2–5 phút và **
 
 1. Trong thư mục dự án, **nhấp đúp `CHAY_WEB.bat`**. Lần đầu nó tự cài thư viện (2–5 phút).
 2. Trình duyệt tự mở trang `http://localhost:8000`.
-3. **Kéo ảnh vào ô 📷** (kéo được nhiều ảnh một lúc). Kết quả hiện ngay: điểm, số vết nứt, ảnh tô màu, bảng chi tiết, các bước xử lý.
+3. Thẻ **Phân tích ảnh**: kéo ảnh vào ô tải ảnh (kéo được nhiều ảnh một lúc) hoặc bấm **Dùng ảnh mẫu**. Kết quả hiện ngay: điểm, số vết nứt, ảnh tô màu, bảng chi tiết.
 4. Chỉnh **Tỉ lệ mm**, **Độ nhạy**, bật/tắt **Khoanh mặt đường** rồi bấm **Phân tích lại**.
-5. Dùng xong thì đóng cửa sổ đen.
+5. Thẻ **Chấm bộ ảnh có nhãn**: bấm **Chọn thư mục bộ ảnh**, chọn ví dụ `ẢNH\05_CrackForest_BacKinh`, chọn tập (`3_TEST`), số ảnh tối đa, bấm **Bắt đầu chấm**. Ra P / R / F1 từng ảnh; bấm một dòng để xem ảnh so sánh (xanh lá = đúng, đỏ = thừa, xanh dương = sót).
+6. Thẻ **Các bước xử lý**: bấm số (1) … (9) để xem ảnh của bước đó, công thức trong giáo trình, file và dòng code.
+7. Thẻ **Lịch sử**: mọi lần phân tích / chấm đều tự lưu trong trình duyệt. Bấm **Xem** để mở lại; **Xuất file lịch sử** để mang sang máy khác (bên kia bấm **Nhập file lịch sử**).
+8. Dùng xong thì đóng cửa sổ đen.
 
 Trang web chạy ngay trên máy bạn, ảnh **không gửi lên mạng**. Các phần dưới đây là cách chạy bằng lệnh, dành cho người muốn chạy cả thư mục hoặc đo độ chính xác.
 
@@ -243,13 +246,13 @@ Dùng khi không cài được Python hoặc máy yếu.
 
 1. Vào https://colab.research.google.com và đăng nhập Google.
 2. Chọn **Tệp (File) → Tải sổ tay lên (Upload notebook)**, rồi chọn `DuAnHuHongMatDuong_Colab.ipynb` trong thư mục dự án.
-3. Chạy **lần lượt từng ô** từ ô 1 đến ô 13: bấm vào ô rồi nhấn **Shift + Enter**. Chờ ô trước có dấu tích xanh rồi mới chạy ô sau.
+3. Chạy 9 ô **(1) … (9)**: mỗi ô là đúng một file `buoc1` … `buoc9` trong `xu_ly/`. Bấm **Thời gian chạy → Chạy tất cả**, hoặc chạy từng ô bằng **Shift + Enter**. Bấm **☰ Mục lục** bên trái để nhảy tới bước muốn xem.
 4. Sau đó dùng tiếp:
-   - **Ô 14**: giao diện chọn ảnh, kéo thanh chỉnh tham số, bấm Phân tích.
-   - **Ô 15**: bấm **Chọn tệp** để tải lên file ZIP của một bộ ảnh, chương trình ra trang báo cáo.
-   - **Ô 16**: đo độ chính xác 6 bộ. Cần file `ANH_DO_CHINH_XAC.zip` nằm trong Google Drive.
+   - **Ô A**: chạy thử một ảnh (ảnh mẫu hoặc ảnh của bạn), hiện 12 ảnh trung gian.
+   - **Ô B**: bấm **Chọn tệp**, chọn một file ZIP trong `ẢNH\ZIP_CHO_COLAB` (ví dụ `05_CrackForest_BacKinh_3_TEST.zip`), ra P / R / F1 từng ảnh.
+   - **Ô C**: chọn độ nhạy theo train / validation / test cho cả 6 bộ. Cần file `ANH_DO_CHINH_XAC.zip` nằm trong Google Drive.
 
-⚠️ Mỗi lần mở lại Colab hoặc bị ngắt kết nối thì phải **chạy lại từ ô 1**.
+⚠️ Mỗi lần mở lại Colab hoặc bị ngắt kết nối thì phải **chạy lại từ ô (1)**.
 
 ---
 
@@ -290,22 +293,22 @@ DuAn_VetNut_MatDuong/
 ├── main.py                      ← phân tích 1 ảnh / 1 thư mục (Phần 3, 4)
 ├── danh_gia_bo_anh.py           ← đo độ chính xác (Phần 6)
 ├── DuAnHuHongMatDuong_Colab.ipynb ← bản chạy trên Google Colab (Phần 7)
-├── xu_ly/                       ← code xử lý ảnh, mỗi file một bước:
-│   ├── cau_hinh.py              ←   bảng tham số CAU_HINH (muốn chỉnh ngưỡng thì sửa ở đây)
-│   ├── chat_luong.py            ←   kiểm tra ảnh tối / chói / mờ
-│   ├── tien_xu_ly.py            ←   ảnh 2–5 ở Phần 5
-│   ├── khoanh_mat_duong.py      ←   CÔNG ĐOẠN 1 (ảnh 6–7)
-│   ├── vet_nut.py               ←   CÔNG ĐOẠN 2 (ảnh 8–10)
-│   ├── phan_loai.py             ←   loại nứt, mức độ, điểm trừ theo ASTM
-│   ├── he_thong.py              ←   ghép tất cả thành hàm phan_tich(anh)
-│   ├── xuat_ket_qua.py          ←   vẽ ảnh kết quả, lưu PNG / CSV / JSON
-│   ├── danh_gia.py              ←   tính P / R / F1, quy trình train / validation / test
-│   ├── anh_mau.py, o_ga.py      ←   ảnh mẫu để kiểm thử; ổ gà (mặc định tắt)
+├── xu_ly/                       ← code xử lý ảnh; số trong tên file = thứ tự chạy
+│   ├── buoc1_cau_hinh.py          ← (1) thư viện, bảng tham số CAU_HINH, đọc / ghi ảnh
+│   ├── buoc2_he_thong.py          ← (2) ĐIỀU PHỐI: phan_tich(anh) gọi (3)→(7) rồi chấm điểm 0–100
+│   ├── buoc3_tien_xu_ly.py        ← (3) cân bằng trắng, xám, bilateral, xóa hạt đá, log
+│   ├── buoc4_chat_luong.py        ← (4) cảnh báo ảnh tối / chói / mờ
+│   ├── buoc5_khoanh_mat_duong.py  ← (5) CÔNG ĐOẠN 1: khoanh mặt đường
+│   ├── buoc6_vet_nut.py           ← (6) CÔNG ĐOẠN 2: tìm và đo vết nứt
+│   ├── buoc7_phan_loai.py         ← (7) loại nứt, mức độ, xếp loại ASTM
+│   ├── buoc8_xuat_ket_qua.py      ← (8) vẽ kết quả, lưu PNG / CSV / JSON
+│   ├── buoc8_giao_dien_web.py     ← (8) nối với trang web; chấm luôn nếu ảnh có đáp án
+│   └── buoc9_danh_gia.py          ← (9) P / R / F1 theo train / validation / test
 ├── du_lieu/                     ← hướng dẫn về bộ ảnh
 └── ket_qua/                     ← kết quả sinh ra mỗi lần chạy
 ```
 
-**Muốn chỉnh tham số?** Mở `xu_ly\cau_hinh.py` bằng Notepad, tìm `CAU_HINH`, sửa con số rồi lưu lại. Mỗi dòng đều có chú thích tiếng Việt. Ví dụ, để máy bắt được cả vết nứt mờ thì giảm `"nut_k_cao": 3.0` xuống `2.5`.
+**Muốn chỉnh tham số?** Mở `xu_ly\buoc1_cau_hinh.py` bằng Notepad, tìm `CAU_HINH`, sửa con số rồi lưu lại. Mỗi dòng đều có chú thích tiếng Việt. Ví dụ, để máy bắt được cả vết nứt mờ thì giảm `"nut_k_cao": 3.0` xuống `2.5`.
 
 ---
 
