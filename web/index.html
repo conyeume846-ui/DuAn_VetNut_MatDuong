@@ -40,7 +40,11 @@ h2{font-size:16px;font-weight:600;margin:0 0 4px}h3{font-size:14px;font-weight:6
 .tha{border:1.5px dashed var(--vien2);border-radius:12px;padding:28px 12px;text-align:center;cursor:pointer;transition:.15s;color:var(--mo);font-size:13.5px}
 .tha:hover,.tha.keo{border-color:var(--chinh);background:var(--chinh-nhat);color:var(--chinh)}
 .tha svg{display:block;margin:0 auto 8px}
-.ds-anh{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ds-anh{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:330px;overflow:auto}
+.luoi-bo.chon-duoc img{cursor:pointer}
+.luoi-bo figure.chon{outline:3px solid #1d4ed8;outline-offset:2px}
+.chip-loai{display:inline-flex;align-items:center;gap:6px;margin:4px 8px 0 0;font-size:13px;padding:4px 10px;border-radius:999px;background:#f1f5f9}
+.chip-loai i{width:10px;height:10px;border-radius:50%}
 .ds-anh img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;outline:2px solid transparent;outline-offset:1px}
 .ds-anh img.chon{outline-color:var(--chinh)}
 .trong{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:440px;color:var(--nhat);text-align:center;gap:12px}
@@ -188,18 +192,21 @@ th{background:#f6f9ff}
     <div class="luoi2">
       <aside class="the">
         <h2>Ảnh cần phân tích</h2>
-        <p class="phu">Chọn một hay nhiều ảnh mặt đường.</p>
+        <p class="phu">Chọn một ảnh, nhiều ảnh, hoặc cả thư mục ảnh mặt đường.</p>
         <div class="tha" id="tha" style="margin-top:14px">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          Kéo ảnh vào đây<br>hoặc bấm để chọn
+          Kéo ảnh hoặc thư mục vào đây<br>hoặc bấm để chọn ảnh
         </div>
         <input id="tep" type="file" accept="image/*" multiple hidden>
+        <button class="nut chinh rong" id="chon_tm" style="margin-top:10px">Chọn cả thư mục ảnh</button>
+        <input id="tep_tm" type="file" webkitdirectory directory multiple hidden>
         <button class="nut rong" id="mau1" style="margin-top:10px">Dùng ảnh mẫu</button>
         <button class="nut rong" id="lai" style="margin-top:8px" disabled>Phân tích lại với tham số mới</button>
         <div class="ds-anh" id="ds"></div>
       </aside>
       <section class="the" id="kq1"><div class="trong">Chưa có ảnh.<br>Kéo ảnh vào ô bên trái hoặc bấm “Dùng ảnh mẫu”.</div></section>
     </div>
+    <section class="the" id="kq_nhieu" style="margin-top:20px;display:none"></section>
   </section>
 
   <!-- ========== 2. CHẤM BỘ ẢNH CÓ NHÃN ========== -->
@@ -277,7 +284,7 @@ th{background:#f6f9ff}
   </section>
   </main>
 </div>
-<div id="cho"><div><div class="xoay"></div><span id="cho_chu">Đang phân tích…</span></div></div>
+<div id="cho"><div><div class="xoay"></div><span id="cho_chu">Đang phân tích…</span><br><button class="nut nho" id="cho_dung" style="display:none;margin-top:12px">Dừng</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 <script>
@@ -377,9 +384,29 @@ const anh = [];          // {ten, du_lieu, dap_an, kq}
 let dang = -1;
 $("#tha").onclick = () => $("#tep").click();
 $("#tep").onchange = e => them(e.target.files);
+$("#chon_tm").onclick = () => $("#tep_tm").click();
+$("#tep_tm").onchange = e => { them(e.target.files); e.target.value = ""; };
+let dung_nhieu = false;
+$("#cho_dung").onclick = () => { dung_nhieu = true; $("#cho_chu").textContent = "Đang dừng sau ảnh này…"; };
+// Kéo thả cả thư mục: đọc đệ quy các tệp bên trong
+async function doc_muc(muc, ra){
+  if (muc.isFile) ra.push(await new Promise(r => muc.file(f => { f.duong = muc.fullPath; r(f); }, () => r(null))));
+  else if (muc.isDirectory){
+    const doc = muc.createReader();
+    for (;;){
+      const phan = await new Promise(r => doc.readEntries(r, () => r([])));
+      if (!phan.length) break;
+      for (const m of phan) await doc_muc(m, ra);
+    }
+  }
+}
 ["dragover","dragenter"].forEach(k => $("#tha").addEventListener(k, e => { e.preventDefault(); $("#tha").classList.add("keo"); }));
 ["dragleave","drop"].forEach(k => $("#tha").addEventListener(k, e => { e.preventDefault(); $("#tha").classList.remove("keo"); }));
-$("#tha").addEventListener("drop", e => them(e.dataTransfer.files));
+$("#tha").addEventListener("drop", async e => {
+  const muc = [...e.dataTransfer.items].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if (muc.some(m => m.isDirectory)){ const ra = []; for (const m of muc) await doc_muc(m, ra); them(ra.filter(Boolean)); }
+  else them(e.dataTransfer.files);
+});
 $("#lai").onclick = () => dang >= 0 && chay(dang);
 $("#mau1").onclick = async () => {
   anh.push({ten: "duong_chup_xa.jpg", du_lieu: await doc_url("mau/duong_chup_xa.jpg")});
@@ -387,22 +414,104 @@ $("#mau1").onclick = async () => {
   await chay(anh.length - 1); await chay(anh.length - 2);
 };
 
+const LA_ANH = /\.(jpe?g|png|bmp|webp|tiff?)$/i;
 async function them(tep){
-  const moi = [...tep].filter(f => f.type.startsWith("image/"));
-  for (const [i, f] of moi.entries()){
-    anh.push({ten: f.name, du_lieu: await doc_tep(f)});
-    await chay(anh.length - 1, `Đang phân tích ${i + 1}/${moi.length}…`);
-  }
+  // Bỏ các thư mục đáp án (mask, nhan_vung): đó không phải ảnh mặt đường
+  const moi = [...tep].filter(f => f.type.startsWith("image/") || LA_ANH.test(f.name))
+    .filter(f => !/(^|\/)(mask|masks|nhan_vung|ground_?truth)\//i.test(f.webkitRelativePath || f.duong || ""));
   $("#tep").value = "";
+  if (!moi.length){ alert("Không tìm thấy ảnh nào (.jpg, .png, …) trong phần đã chọn."); return; }
+  if (moi.length === 1){ anh.push({ten: moi[0].name, du_lieu: await doc_tep(moi[0])}); return chay(anh.length - 1); }
+  // NHIỀU ẢNH: chạy lần lượt, hiện lưới kết quả, lưu thành MỘT mục lịch sử
+  const duong0 = (moi[0].webkitRelativePath || moi[0].duong || "").replace(/^\//, "");
+  const lo = {kieu: "nhieu", ten: duong0.includes("/") ? duong0.split("/")[0] : `${moi.length} ảnh`, luc: Date.now(),
+              tham_so: tham_so(), tong_so: moi.length, anh: []};
+  dung_nhieu = false; $("#cho_dung").style.display = "";
+  for (const [i, f] of moi.entries()){
+    if (dung_nhieu) break;
+    cho(true, `Đang phân tích ${i + 1}/${moi.length}: ${f.name}`);
+    const du_lieu = await doc_tep(f);
+    const k = await goi_python({anh: du_lieu, ten: f.name, gon: true, ...tham_so()});
+    if (!k.loi) k.anh.goc = du_lieu;
+    anh.push({ten: f.name, du_lieu, kq: k, lo});
+    lo.anh.push(k.loi ? {ten: f.name, loi: k.loi}
+      : {ten: f.name, tong_hop: k.tong_hop, hu_hong: k.hu_hong, canh_bao: k.canh_bao, thoi_gian: k.thoi_gian, anh: {ket_qua: k.anh.ket_qua}});
+    if (i === 0){ dang = anh.length - 1; hien_mot($("#kq1"), k, f.name); }
+    ve_ds(); hien_nhieu(lo);
+  }
+  cho(false); $("#cho_dung").style.display = "none";
+  lo.dung_giua_chung = lo.anh.length < moi.length;
+  const tk = tong_nhieu(lo);
+  lo.tom_tat = `${lo.anh.length} ảnh · điểm TB ${Math.round(tk.diem)} · ${tk.co_nut} ảnh có nứt`;
+  if (lo.anh.length) await luu_ls(lo);
+  hien_nhieu(lo);
 }
 
-async function chay(i, chu){
+// Ô lưới trong thẻ Phân tích: bấm một ảnh là hiện kết quả của ảnh đó ở khung trên
+function hien_nhieu(lo){
+  const noi = $("#kq_nhieu"); noi.style.display = "";
+  ve_nhieu(noi, lo, j => {
+    const i = anh.findIndex(a => a.lo === lo && a.ten === lo.anh[j].ten);
+    if (i < 0) return;
+    dang = i; ve_ds(); hien_mot($("#kq1"), anh[i].kq, anh[i].ten);
+    $("#kq1").scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}
+
+function tong_nhieu(lo){
+  const ok = lo.anh.filter(a => a.tong_hop);
+  const dem = {}; ok.forEach(a => dem[a.tong_hop.xep_loai] = (dem[a.tong_hop.xep_loai] || 0) + 1);
+  return {so: ok.length, diem: ok.length ? ok.reduce((s, a) => s + a.tong_hop.chi_so_tinh_trang, 0) / ok.length : 0,
+          co_nut: ok.filter(a => a.tong_hop.so_vet_nut > 0).length, dai: ok.reduce((s, a) => s + a.tong_hop.tong_chieu_dai_nut_m, 0), dem};
+}
+
+// Vẽ kết quả NHIỀU ẢNH (thẻ Phân tích, hoặc mở lại từ Lịch sử). khi_chon: bấm ảnh để xem chi tiết; không có thì bấm ảnh là phóng to.
+function ve_nhieu(noi, lo, khi_chon){
+  const tk = tong_nhieu(lo);
+  const XL = ["Tốt", "Khá", "Trung bình", "Kém", "Rất kém", "Nghiêm trọng", "Hỏng"];
+  noi.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1"><h2>${esc(lo.ten)} <span class="phu" style="font-weight:400">· phân tích nhiều ảnh</span></h2>
+      <p class="phu">${gio(lo.luc)} · độ nhạy ${lo.tham_so.k_cao} (${NHAY[lo.tham_so.k_cao] || ""}) · tỉ lệ ${lo.tham_so.mm} mm/điểm ảnh · ${lo.tham_so.khoanh ? "có" : "không"} khoanh mặt đường</p></div>
+      <button class="nut nho" data-viec="csv_nhieu">Tải bảng CSV</button>
+    </div>
+    ${lo.dung_giua_chung ? `<div class="canh">Đã dừng giữa chừng: phân tích được ${lo.anh.length}/${lo.tong_so} ảnh.</div>` : ""}
+    <div class="so" style="margin-top:14px">
+      <div class="o"><small>Số ảnh</small><b>${tk.so}</b></div>
+      <div class="o"><small>Điểm trung bình</small><b>${Math.round(tk.diem)}</b></div>
+      <div class="o"><small>Ảnh có vết nứt</small><b>${tk.co_nut}/${tk.so}</b></div>
+      <div class="o"><small>Tổng chiều dài nứt</small><b>${tk.dai.toFixed(2)} m</b></div>
+    </div>
+    <div style="margin-top:10px">${XL.filter(x => tk.dem[x]).map(x => `<span class="chip-loai"><i style="background:${MAU[x]}"></i>${x}: <b>${tk.dem[x]}</b></span>`).join("")}</div>
+    <div class="dau-luoi"><h3>Ảnh đã phân tích <span class="phu" style="font-weight:400">· ${khi_chon ? "bấm một ảnh để xem chi tiết ở trên" : "bấm vào ảnh để phóng to, dùng ◀ ▶ để lướt"}</span></h3>
+      <select data-xep><option value="">Theo thứ tự</option><option value="thap">Điểm thấp trước (hỏng nặng)</option><option value="cao">Điểm cao trước</option></select></div>
+    <div class="luoi-bo${khi_chon ? " chon-duoc" : ""}"></div><div class="chu-giai">${CHU_GIAI}</div>`;
+  const luoi = noi.querySelector(".luoi-bo"); let xep = "";
+  const ve_luoi = () => {
+    let ds = lo.anh.map((a, i) => [a, i]);
+    if (xep) ds = ds.filter(([a]) => a.tong_hop).sort(([x], [y]) => (x.tong_hop.chi_so_tinh_trang - y.tong_hop.chi_so_tinh_trang) * (xep === "thap" ? 1 : -1));
+    luoi.innerHTML = ds.map(([a, i]) => a.loi
+      ? `<figure data-i="${i}"><div class="trong" style="min-height:150px;font-size:13px">Không phân tích được</div><figcaption>${i + 1}. ${esc(a.ten)}</figcaption></figure>`
+      : `<figure data-i="${i}"><img src="${a.anh.ket_qua}" alt=""><figcaption>${i + 1}. ${esc(a.ten)} · ${a.tong_hop.so_vet_nut} vết nứt</figcaption>
+         <span class="the-f1" style="background:${MAU[a.tong_hop.xep_loai]}">${Math.round(a.tong_hop.chi_so_tinh_trang)} · ${a.tong_hop.xep_loai}</span></figure>`).join("");
+    if (khi_chon) luoi.querySelectorAll("figure").forEach(f => f.onclick = () => {
+      luoi.querySelectorAll("figure").forEach(x => x.classList.toggle("chon", x === f)); khi_chon(+f.dataset.i); });
+  };
+  noi.querySelector("[data-xep]").onchange = e => { xep = e.target.value; ve_luoi(); };
+  ve_luoi();
+  noi.querySelector("[data-viec=csv_nhieu]").onclick = () => tai_ve(`phan_tich_${lo.ten}.csv`, csv([["Ảnh", "Số vết nứt", "Tổng dài (m)", "Ảnh hưởng (%)", "Mặt đường (% ảnh)", "Điểm", "Xếp loại"],
+    ...lo.anh.map(a => a.tong_hop ? [a.ten, a.tong_hop.so_vet_nut, a.tong_hop.tong_chieu_dai_nut_m, a.tong_hop.ti_le_anh_huong_pct, a.tong_hop.mat_duong_pct_anh,
+                                     a.tong_hop.chi_so_tinh_trang, a.tong_hop.xep_loai] : [a.ten, "lỗi"]),
+    ["TRUNG BÌNH", "", "", "", "", Math.round(tk.diem * 10) / 10, ""]]), "text/csv");
+}
+
+async function chay(i, chu, khong_luu){
   cho(true, chu || "Đang phân tích…");
   const a = anh[i];
   a.kq = await goi_python({anh: a.du_lieu, dap_an: a.dap_an, ten: a.ten, ...tham_so()});
   cho(false);
   dang = i; ve_ds(); hien_mot($("#kq1"), a.kq, a.ten);
-  if (!a.kq.loi){
+  if (!a.kq.loi && !khong_luu){
     const t = a.kq.tong_hop;
     luu_ls({kieu: "anh", ten: a.ten, luc: Date.now(), tham_so: tham_so(), tom_tat: `${Math.round(t.chi_so_tinh_trang)} điểm · ${t.xep_loai} · ${t.so_vet_nut} vết nứt`,
             kq: {tong_hop: t, hu_hong: a.kq.hu_hong, canh_bao: a.kq.canh_bao, cham: a.kq.cham, thoi_gian: a.kq.thoi_gian,
@@ -462,7 +571,7 @@ function hien_mot(noi, k, ten, tu_lich_su){
 }
 
 // ================= 2. CHẤM BỘ ẢNH CÓ NHÃN =================
-const LA_ANH = /\.(jpe?g|png|bmp|tiff?)$/i;
+const LA_ANH_BO = /\.(jpe?g|png|bmp|tiff?)$/i;
 const HONG = ["hong", "potholes", "pothole", "cracked"], LANH = ["lanh", "normal", "uncracked"];
 let bo = null, dang_cham = false, dung_lai = false;
 
@@ -481,7 +590,7 @@ function nhan_bo(tep){
   for (const f of tep) theo_duong[f.webkitRelativePath || f.name] = f;
   const ds = [];
   for (const [duong, f] of Object.entries(theo_duong)){
-    if (!LA_ANH.test(duong)) continue;
+    if (!LA_ANH_BO.test(duong)) continue;
     const phan = duong.split("/"), thu_muc = (phan[phan.length - 2] || "").toLowerCase();
     if (thu_muc === "mask") continue;
     const tap = phan.find(p => /^\d_(TRAIN|VALIDATION|TEST)$/i.test(p)) || "Cả thư mục";
@@ -659,6 +768,8 @@ function ve_buoc(){
   const b = BUOC[buoc_dang], so = String(buoc_dang + 1), a = dang >= 0 && anh[dang].kq && !anh[dang].kq.loi ? anh[dang] : null;
   let hinh;
   if (!a) hinh = `<div class="trong" style="min-height:260px">Chưa có ảnh để minh họa.<br><button class="nut" id="mau_buoc">Phân tích ảnh mẫu</button></div>`;
+  else if (!a.kq.buoc) hinh = `<div class="trong" style="min-height:260px">Ảnh “${esc(a.ten)}” được phân tích nhanh trong lô nhiều ảnh nên chưa lưu ảnh từng bước.<br>
+      <button class="nut chinh" id="day_du">Xem các bước của ảnh này</button></div>`;
   else {
     const k = a.kq;
     let ds = (k.buoc[so] || []).map(([c, s]) => `<figure><img src="${s}"><figcaption>${c}</figcaption></figure>`).join("");
@@ -683,22 +794,23 @@ function ve_buoc(){
 ${b.ma}</div></div></div>`;
   const m = $("#mau_buoc"); if (m) m.onclick = async () => { await $("#mau1").onclick(); mo_the("cac_buoc"); };
   const c = $("#sang_cham"); if (c) c.onclick = () => mo_the("cham");
+  const d = $("#day_du"); if (d) d.onclick = async () => { await chay(dang, "Đang phân tích đầy đủ…", true); ve_buoc(); };
 }
 
 // ================= 4. LỊCH SỬ =================
 async function ve_lich_su(){
   const ds = (await lay_ls()).sort((a, b) => b.luc - a.luc);
   $("#ds_ls").innerHTML = ds.length ? ds.map(m => {
-    const hinh = m.kieu === "bo" ? (m.anh.find(a => a.anh) || {anh: {}}).anh.ket_qua : m.kq.anh.ket_qua;
+    const hinh = m.kieu === "anh" ? m.kq.anh.ket_qua : (m.anh.find(a => a.anh) || {anh: {}}).anh.ket_qua;
     return `<div class="dong-ls"><img src="${hinh || ""}" alt=""><div class="gt">
-      <b><span class="loai">${m.kieu === "bo" ? "Chấm bộ ảnh" : "Một ảnh"}</span>${esc(m.ten)}${m.tap ? " · " + esc(m.tap) : ""}</b>
+      <b><span class="loai">${{bo: "Chấm bộ ảnh", nhieu: "Nhiều ảnh"}[m.kieu] || "Một ảnh"}</span>${esc(m.ten)}${m.tap ? " · " + esc(m.tap) : ""}</b>
       <small>${gio(m.luc)} · ${esc(m.tom_tat || "")}</small></div>
       <button class="nut nho" data-xem="${m.id}">Xem</button><button class="nut nho" data-xoa="${m.id}">Xóa</button></div>`;
   }).join("") : `<div class="trong" style="min-height:200px">Chưa có gì trong lịch sử.<br>Phân tích một ảnh hoặc chấm một bộ ảnh, kết quả sẽ tự lưu ở đây.</div>`;
   $("#ds_ls").querySelectorAll("[data-xem]").forEach(b => b.onclick = () => {
     const m = ds.find(x => x.id === +b.dataset.xem), noi = $("#xem_ls");
     noi.style.display = "";
-    if (m.kieu === "bo") ve_bo(noi, m); else hien_mot(noi, m.kq, m.ten, true);
+    if (m.kieu === "bo") ve_bo(noi, m); else if (m.kieu === "nhieu") ve_nhieu(noi, m); else hien_mot(noi, m.kq, m.ten, true);
     noi.insertAdjacentHTML("afterbegin", `<p class="phu" style="margin-bottom:12px">Mở lại từ lịch sử · ${gio(m.luc)}</p>`);
     noi.scrollIntoView({behavior: "smooth"});
   });
@@ -739,7 +851,7 @@ function pt_hien(){
   $("#pt_truoc").style.display = $("#pt_sau").style.display = pt_nhom.length > 1 ? "" : "none";
 }
 document.addEventListener("click", e => {
-  const im = e.target.closest(".hinh img, .anh-buoc img, #chi_tiet_bo img, .luoi-bo img");
+  const im = e.target.closest(".hinh img, .anh-buoc img, #chi_tiet_bo img, .luoi-bo:not(.chon-duoc) img");
   if (!im || !im.src) return;
   const vung = im.closest(".anh-buoc, .hinh, #chi_tiet_bo, .luoi-bo");
   pt_nhom = [...vung.querySelectorAll("img")].filter(x => x.src); pt_i = pt_nhom.indexOf(im);
