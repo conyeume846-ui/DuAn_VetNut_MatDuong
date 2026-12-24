@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-# kết quả sinh ra mỗi lần chạy: chỉ giữ 2 file mẫu
+# kết quả sinh ra mỗi lần chạy: chỉ giữ bảng độ chính xác
 ket_qua/*
-!ket_qua/anh_mau_ket_qua.png
 !ket_qua/do_chinh_xac.csv

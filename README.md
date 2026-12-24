@@ -102,7 +102,7 @@ python danh_gia_bo_anh.py "..\ẢNH"
 
 Tùy chọn của `main.py`: `--mm 1.5` (tỉ lệ mm / điểm ảnh), `--khong-khoanh` (tắt công đoạn 1), `--ra thu_muc` (nơi lưu).
 
-Không cài được Python thì dùng `DuAnHuHongMatDuong_Colab.ipynb` trên Google Colab, chạy lần lượt ô 1 → 13, rồi ô 14, 15 hoặc 16.
+Không cài được Python thì dùng `DuAnHuHongMatDuong_Colab.ipynb` trên Google Colab, chạy lần lượt ô (1) → (9), rồi phần A, B hoặc C.
 
 ## Dữ liệu: 3 tập train / validation / test
 
