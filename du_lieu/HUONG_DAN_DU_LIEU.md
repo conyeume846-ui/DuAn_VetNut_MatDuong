@@ -36,6 +36,6 @@ Tập test giữ nguyên như trước. Validation lấy ngẫu nhiên (seed 42)
 
 | Muốn làm | Dùng file | Ở đâu |
 | --- | --- | --- |
-| Đo độ chính xác 6 bộ (ô 16 Colab) | `ANH_DO_CHINH_XAC.zip` (74 MB) | `ẢNH\ZIP_CHO_COLAB` → kéo vào Google Drive |
-| Xem báo cáo từng bộ (ô 15 Colab) | `<bộ>_3_TEST.zip` | `ẢNH\ZIP_CHO_COLAB` → bấm Chọn tệp ở ô 15 |
+| Chọn độ nhạy cho 6 bộ, bản rút gọn (ô C Colab) | `ANH_DO_CHINH_XAC.zip` (74 MB) | `ẢNH\ZIP_CHO_COLAB` → kéo vào Google Drive |
+| Chấm từng bộ (ô B Colab) | `<bộ>_3_TEST.zip` | `ẢNH\ZIP_CHO_COLAB` → bấm Chọn tệp ở ô B |
 | Chạy trên máy | thư mục `ẢNH` | `python danh_gia_bo_anh.py "..\ẢNH"` |
