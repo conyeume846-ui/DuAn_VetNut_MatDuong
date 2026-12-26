@@ -19,8 +19,8 @@ CAC_NGUONG = [(1.5, 1.0), (2.0, 1.3), (2.5, 1.6), (3.0, 1.9), (3.5, 2.2), (4.0, 
 def chay():
     ts = argparse.ArgumentParser(description="Đo độ chính xác theo train / validation / test")
     ts.add_argument("thu_muc", help="thư mục chứa các bộ ảnh (ví dụ ẢNH)")
-    ts.add_argument("--so-anh", type=int, nargs=3, default=[30, 30, 100], metavar=("TRAIN", "VAL", "TEST"),
-                    help="số ảnh tối đa lấy ở mỗi tập (mặc định 30 30 100)")
+    ts.add_argument("--so-anh", type=int, nargs=3, default=[30, 30, 0], metavar=("TRAIN", "VAL", "TEST"),
+                    help="số ảnh tối đa lấy ở mỗi tập, 0 = lấy hết (mặc định 30 30 0: đo trên TOÀN BỘ tập test)")
     tham = ts.parse_args()
 
     bang = []
@@ -29,7 +29,13 @@ def chay():
         if not all(os.path.isdir(os.path.join(goc_bo, t)) for t in CAC_TAP):
             continue
         print(f"\n=== {bo} ===")
-        kq = chon_tham_so(goc_bo, CAC_NGUONG, tuple(tham.so_anh))
+        if os.path.isdir(os.path.join(goc_bo, "3_TEST", "mask")):
+            kq = chon_tham_so(goc_bo, CAC_NGUONG, tuple(tham.so_anh))
+        else:
+            # Bộ chỉ có nhãn hỏng / lành mà ảnh lành rất ít: chọn ngưỡng theo Acc sẽ ra mức "ảnh nào cũng báo hỏng",
+            # nên giữ ngưỡng mặc định trong CAU_HINH và chỉ đo trên tập test
+            ds = lay_anh(os.path.join(goc_bo, "3_TEST"), tham.so_anh[2])
+            kq = {"nguong": (CAU_HINH["nut_k_cao"], CAU_HINH["nut_k_thap"]), "so_anh": [0, 0, len(ds)], "test": do_mot_tap(ds)}
         t = kq["test"]
         bang.append({"bo": bo, "nguong": f"{kq['nguong'][0]}/{kq['nguong'][1]}",
                      "so_anh_train": kq["so_anh"][0], "so_anh_val": kq["so_anh"][1], "so_anh_test": kq["so_anh"][2],

@@ -263,6 +263,12 @@ th{background:#f6f9ff}
           <li><b>Tìm vết nứt bên trong mặt đường</b>: black-hat, ngưỡng trễ, giữ vật dài mảnh, đo dài bằng xương hóa và đo rộng bằng biến đổi khoảng cách.</li>
         </ol>
         <p>Mỗi vết nứt được phân loại (dọc, ngang, chéo, mạng lưới) và chia mức độ theo bề rộng (ASTM D6433). Ảnh được chấm điểm 0–100 và xếp 7 mức từ Tốt đến Hỏng.</p>
+        <h3>Thành viên nhóm</h3>
+        <ul>
+          <li>Nguyễn Khánh Hòa</li>
+          <li>Nguyễn Khánh Ly</li>
+          <li>Nguyễn Hải Duyên</li>
+        </ul>
         <h3>Liên kết</h3>
         <ul>
           <li><a href="https://github.com/conyeume846-ui/DuAn_VetNut_MatDuong" target="_blank">Mã nguồn trên GitHub</a></li>
@@ -271,9 +277,15 @@ th{background:#f6f9ff}
       </div>
       <div class="the">
         <h2>Độ chính xác trên tập test</h2>
-        <p class="phu">Chọn độ nhạy trên tập train và validation, rồi đo một lần trên tập test (ảnh chưa dùng để chỉnh).</p>
+        <p class="phu">Đo trên toàn bộ 796 ảnh test. Độ nhạy chọn trên tập train và validation; riêng bộ Việt Nam dùng mức mặc định.</p>
         <table style="margin-top:10px" id="bang_dcx"></table>
-        <p class="phu" style="margin-top:10px;font-size:12.5px">P (độ chuẩn): phần máy vẽ đúng chỗ có vết nứt. R (độ phủ): phần vết nứt thật mà máy tìm được. F1: trung bình của P và R. Bộ Việt Nam chỉ có nhãn hỏng / lành nên đo tỉ lệ đoán đúng (Acc).</p>
+        <p class="phu" style="margin-top:10px;font-size:12.5px">P (độ chuẩn): phần máy vẽ đúng chỗ có vết nứt. R (độ phủ): phần vết nứt thật mà máy tìm được. F1: trung bình của P và R. Bộ Việt Nam chỉ có nhãn hỏng / lành nên đo tỉ lệ đoán đúng (Acc): đúng 115/121 ảnh hỏng, 10/19 ảnh lành.</p>
+        <h3>Giới hạn</h3>
+        <ul>
+          <li>Mới phát hiện vết nứt, chưa có ổ gà, bong tróc, lún.</li>
+          <li>Hay sót vết nứt rộng hơn 15 điểm ảnh; dễ báo nhầm vạch sơn bong, nắp cống, khe đá to.</li>
+          <li><a href="https://github.com/conyeume846-ui/DuAn_VetNut_MatDuong/blob/main/bao_cao/PHAN_TICH_ANH_SAI.md" target="_blank">Phân tích ảnh sai</a></li>
+        </ul>
         <h3>Nguồn ảnh mẫu</h3>
         <p class="phu" style="font-size:12.5px">Ảnh chụp xa: “Cracked Surface, Chapel Road”, Des Blenkinsopp, geograph.org.uk, CC BY-SA 2.0 (Wikimedia Commons). Bộ mẫu: CrackForest Dataset (Shi và cộng sự, 2016).</p>
       </div>
@@ -862,8 +874,8 @@ $("#tep_ls").onchange = async e => {
 };
 
 // ================= 5. GIỚI THIỆU: bảng độ chính xác (ket_qua/do_chinh_xac.csv) =================
-const DCX = [["CRACK500 (Mỹ)", "2.5", .65, .20, .27], ["GAPs (Đức)", "2.5", .62, .32, .38], ["CrackTree200 (Trung Quốc)", "2.5", .78, .46, .56],
-             ["Sylvie Chambon (Pháp)", "2.5", .74, .31, .32], ["CrackForest (Bắc Kinh)", "2.5", .93, .76, .81], ["UNETI (Việt Nam)", "3.0", null, null, null, .925]];
+const DCX = [["CRACK500 (Mỹ)", "1.5", .34, .44, .35], ["GAPs (Đức)", "2.0", .57, .53, .51], ["CrackTree200 (Trung Quốc)", "2.0", .61, .61, .60],
+             ["Sylvie Chambon (Pháp)", "1.5", .50, .46, .39], ["CrackForest (Bắc Kinh)", "2.0", .85, .86, .84], ["UNETI (Việt Nam)", "3.0", null, null, null, .89]];
 $("#bang_dcx").innerHTML = `<tr><th>Bộ ảnh</th><th>Độ nhạy</th><th>P</th><th>R</th><th>F1</th><th>Acc</th></tr>` +
   DCX.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${pt(d[2])}</td><td>${pt(d[3])}</td><td><b>${pt(d[4])}</b></td><td>${pt(d[5])}</td></tr>`).join("");
 

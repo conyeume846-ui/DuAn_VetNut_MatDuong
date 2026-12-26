@@ -216,7 +216,7 @@ Phần này dùng **ảnh có đáp án vẽ tay** để xem máy đúng bao nhi
 python danh_gia_bo_anh.py "D:\ANH"
 ```
 
-(thay `D:\ANH` bằng chỗ bạn giải nén, lấy bằng Copy as path). Chạy mất khoảng 10–30 phút. Muốn thử nhanh trong 2–5 phút thì thêm `--so-anh 15 15 40` vào cuối lệnh.
+(thay `D:\ANH` bằng chỗ bạn giải nén, lấy bằng Copy as path). Lệnh này đo **toàn bộ** ảnh test nên có thể mất hơn 30 phút. Muốn thử nhanh thì thêm `--so-anh 15 15 40` vào cuối lệnh (số liệu sẽ khác bảng trong báo cáo).
 
 ### 6.3. Đọc kết quả
 
@@ -224,8 +224,8 @@ Cuối cùng màn hình hiện bảng như sau, đồng thời lưu vào `ket_qu
 
 ```
 Bộ ảnh                             ngưỡng  test      P      R     F1    Acc
-05_CrackForest_BacKinh            2.5/1.6    18    93%    76%    81%      —
-06_UNETI_VietNam                  3.0/1.9    40      —      —      —    92%
+05_CrackForest_BacKinh            2.0/1.3    18    85%    86%    84%      —
+06_UNETI_VietNam                  3.0/1.9   140      —      —      —    89%
 ```
 
 | Chỉ số | Nghĩa dễ hiểu |
@@ -236,7 +236,7 @@ Bộ ảnh                             ngưỡng  test      P      R     F1    A
 | **Acc** (Accuracy) | Với bộ hỏng / lành: máy nói đường hỏng hay lành đúng bao nhiêu % |
 | **ngưỡng** | Cặp ngưỡng đã chọn trên tập validation |
 
-Ví dụ: P 93% nghĩa là 100 điểm máy khoanh thì 93 điểm đúng là vết nứt; R 76% nghĩa là 100 điểm nứt thật thì máy tìm được 76 điểm.
+Ví dụ: P 85% nghĩa là 100 điểm máy khoanh thì 85 điểm đúng là vết nứt; R 86% nghĩa là 100 điểm nứt thật thì máy tìm được 86 điểm.
 
 ---
 
@@ -292,6 +292,8 @@ DuAn_VetNut_MatDuong/
 ├── requirements.txt             ← danh sách thư viện (dùng ở mục 2.5)
 ├── main.py                      ← phân tích 1 ảnh / 1 thư mục (Phần 3, 4)
 ├── danh_gia_bo_anh.py           ← đo độ chính xác (Phần 6)
+├── phan_tich_anh_sai.py         ← đo toàn bộ tập test, tìm lý do máy sai
+├── bao_cao/                     ← báo cáo phân tích ảnh sai
 ├── DuAnHuHongMatDuong_Colab.ipynb ← bản chạy trên Google Colab (Phần 7)
 ├── xu_ly/                       ← code xử lý ảnh; số trong tên file = thứ tự chạy
 │   ├── buoc1_cau_hinh.py          ← (1) thư viện, bảng tham số CAU_HINH, đọc / ghi ảnh

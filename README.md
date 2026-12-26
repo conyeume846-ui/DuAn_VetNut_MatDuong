@@ -2,6 +2,12 @@
 
 Chỉ dùng kỹ thuật xử lý ảnh trong giáo trình (Chương 1–8). Không dùng AI hay học sâu.
 
+## 👥 Thành viên nhóm
+
+* Nguyễn Khánh Hòa
+* Nguyễn Khánh Ly
+* Nguyễn Hải Duyên
+
 ## 🌐 Dùng thử ngay trên web
 
 **https://conyeume846-ui.github.io/DuAn_VetNut_MatDuong/**: lần đầu chờ khoảng 30 giây để tải bộ xử lý; ảnh được xử lý ngay trong trình duyệt, không gửi lên mạng.
@@ -23,6 +29,7 @@ Chỉ dùng kỹ thuật xử lý ảnh trong giáo trình (Chương 1–8). Kh�
 | Tài liệu | Nội dung |
 | --- | --- |
 | [HUONG_DAN_CHAY_DU_AN.md](HUONG_DAN_CHAY_DU_AN.md) | Hướng dẫn chi tiết từng bước, lỗi thường gặp |
+| [bao_cao/PHAN_TICH_ANH_SAI.md](bao_cao/PHAN_TICH_ANH_SAI.md) | Độ chính xác trên toàn bộ tập test, máy sai ở đâu và vì sao |
 
 ## Ý tưởng: 2 công đoạn
 
@@ -55,6 +62,8 @@ DuAn_VetNut_MatDuong/
 ├── requirements.txt             ← thư viện cần cài
 ├── main.py                      ← phân tích 1 ảnh hoặc cả thư mục ảnh
 ├── danh_gia_bo_anh.py           ← đo độ chính xác theo train / validation / test
+├── phan_tich_anh_sai.py        ← đo toàn bộ tập test, tìm lý do máy sai
+├── bao_cao/                     ← báo cáo phân tích ảnh sai
 ├── DuAnHuHongMatDuong_Colab.ipynb ← bản notebook để chạy trên Google Colab
 ├── xu_ly/                       ← code xử lý ảnh; số trong tên file = thứ tự chạy
 │   ├── buoc1_cau_hinh.py          ← (1) thư viện, bảng tham số CAU_HINH, đọc / ghi ảnh
@@ -124,6 +133,8 @@ Xem `du_lieu/HUONG_DAN_DU_LIEU.md`.
 
 ## Giới hạn
 
+* Mới phát hiện **vết nứt**, chưa có ổ gà, bong tróc, lún. Điểm 0–100 chỉ phản ánh vết nứt.
+* Vết nứt rộng hơn 15 điểm ảnh bị sót nhiều; vạch sơn bong, nắp cống, khe đá to dễ bị báo nhầm (xem [phân tích ảnh sai](bao_cao/PHAN_TICH_ANH_SAI.md)).
 * Tỉ lệ mm / điểm ảnh là giả định (mặc định 2 mm), cần vật mốc trong ảnh để đo đúng.
 * Công đoạn 1 có thể nhầm tường xi măng hoặc vỉa hè xám cạnh đường là mặt đường.
 * Điểm 0–100 là xấp xỉ cách tính PCI, chưa so với khảo sát thực địa.
